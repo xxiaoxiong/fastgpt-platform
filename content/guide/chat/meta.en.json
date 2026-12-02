@@ -1,0 +1,9 @@
+{
+  "title": "Chat Box",
+  "root": false,
+  "pages": [
+    "general",
+    "htmlRendering",
+    "quoteList"
+  ]
+}

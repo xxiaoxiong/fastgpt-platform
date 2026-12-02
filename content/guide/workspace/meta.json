@@ -1,0 +1,10 @@
+{
+  "title": "工作区",
+  "root": false,
+  "pages": [
+    "team",
+    "docManagement",
+    "customDomain",
+    "localSandbox"
+  ]
+}

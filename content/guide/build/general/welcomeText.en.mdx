@@ -1,0 +1,46 @@
+---
+title: Welcome Text
+description: FastGPT welcome text and quick question configuration
+---
+
+Welcome Text is displayed as a guide block at the top of the chat area. It is **not written to chat history**, and it is not a model-generated message.
+
+## Configuration Entry
+
+In the app editor, find **Welcome Text** under **App Settings** and edit it directly in the text box. There is no separate settings dialog. Click **Save** in the top-right corner to persist changes; the debug preview updates immediately.
+
+![Welcome text settings](/imgs/welcome-text-config.png)
+
+## Markdown Support
+
+Welcome Text supports standard Markdown syntax, including headings, lists, links, and bold text. This helps users quickly understand what the app can do.
+
+## Quick Questions
+
+Put `[question text]` at the end of its own line. FastGPT renders it as a clickable quick question. When clicked, the question is sent as the user's input.
+
+Example:
+
+```md
+Hello, I can help you look up product information and support policies.
+
+[How do I request support?]
+[What scenarios does this product support?]
+[Recommend a starter plan]
+```
+
+The welcome text and quick questions then appear at the top of the chat area:
+
+![Welcome text and quick questions](/imgs/welcome-text-chat.png)
+
+Notes:
+
+- `[question text]` must be at the end of a line, and each question must be on its own line. Trailing spaces may prevent it from being recognized.
+- A normal Markdown link such as `[text](https://example.com)` remains a link and does not become a quick question.
+- The welcome text is not a chat message and does not appear in chat history.
+
+## Recommendations
+
+- Keep the welcome text short and clear, focusing on what the app can solve.
+- Use quick questions for common scenarios, and avoid adding too many options.
+- If the app requires a specific input format, include an example in the welcome text.

@@ -1,0 +1,65 @@
+---
+title: Chat Input Guide
+description: FastGPT chat input guide, built-in lexicon, and custom lexicon API
+---
+
+The input guide matches what the user is typing against a lexicon or a custom API and shows up to 5 suggestions above the input box.
+
+> **Guess What I Want to Ask** generates follow-up questions after a model response. It is a different feature from the input guide lexicon described here.
+
+## Configuration Entry
+
+In the app editor, find **Input Guide** under **App Settings** and click the **Enable / Disable** button to open the configuration dialog:
+
+![Input guide settings](/imgs/input-guide-config.png)
+
+The dialog contains:
+
+- **Enable**: controls whether the input guide is active.
+- **Lexicon**: uses the built-in FastGPT lexicon. Click **Configure Lexicon** to manage entries; the number on the right is the current entry count.
+- **Custom lexicon URL**: when filled, this URL is used instead of the built-in lexicon.
+
+## Built-in Lexicon
+
+Click **Configure Lexicon** to add, edit, and delete entries. While the user types, the frontend sends the input as `searchKey`, removes results identical to the input, and shows at most 5 suggestions.
+
+## Custom Lexicon API
+
+The custom lexicon is called directly by the browser with **GET**, so:
+
+- The API must allow cross-origin browser requests (configure CORS);
+- The frontend sends the request with `withCredentials=false`, so cross-origin requests do not include FastGPT login cookies; the API must handle authentication itself;
+- A request is sent only when the input is non-empty and no longer than **20 characters**; the frontend throttles requests by about 300 ms.
+
+**Request example:**
+
+```bash
+curl --location --request GET --get 'https://your-domain.com/input-guide' \
+  --data-urlencode 'sourceType=app' \
+  --data-urlencode 'sourceId=663c75302caf8315b1c00194' \
+  --data-urlencode 'searchKey=you'
+```
+
+Parameters:
+
+- `sourceType`: chat resource type. For a regular app this is `app`;
+- `sourceId`: app ID;
+- `searchKey`: the current input, up to 20 characters;
+- Share-link chats also include `outLinkAuthData`.
+
+**Response format:**
+
+The custom API must return the standard FastGPT response envelope. The frontend reads the `data` field:
+
+```json
+{
+  "code": 200,
+  "statusText": "",
+  "message": "",
+  "data": ["Is it you", "Who are you", "Hello", "How can I help"]
+}
+```
+
+- `data` must be an array of strings;
+- Results identical to `searchKey` are removed, and at most 5 are displayed;
+- A `code` outside 200–399 is treated as a failed request.

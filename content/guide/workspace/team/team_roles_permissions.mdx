@@ -1,0 +1,116 @@
+---
+title: 团队、部门与协作者权限
+description: 如何管理 Ceprei 智能体平台的团队、部门、群组、协作者与资源权限
+---
+
+## 1. 从哪里进入
+
+左侧导航 **团队**，顶部有五个标签：
+
+- **成员**：邀请、查看、停用成员；
+- **部门**：按组织架构管理成员（部门可以嵌套）；
+- **群组**：跨部门小组，仅 root 可见；
+- **权限**：给成员、部门、群组分配团队级权限；
+- **审计**：查看团队操作日志（需要套餐支持）。
+
+![部门管理](/imgs/team-org.png)
+
+> 团队页只对 root、团队管理员、部门管理员开放；普通成员看不到该入口。
+
+## 2. 三种授权对象
+
+平台支持把权限授予三类对象：
+
+| 对象 | 适合场景           | 说明           |
+| ---- | ------------------ | -------------- |
+| 成员 | 给某个人单独授权   | 优先级最高     |
+| 部门 | 按组织架构批量授权 | 支持多级部门   |
+| 群组 | 跨部门项目组       | 仅 root 可创建 |
+
+权限判定顺序：**先看成员个人权限，再取部门/群组权限的并集**。个人权限会覆盖部门和群组权限。资源协作者的分配范围还会受部门限制，详见[权限分配](./permission_assignment)。
+
+## 3. 部门管理
+
+在「部门」标签中可以：
+
+1. 创建子部门、修改部门名称；
+2. 调整部门层级（移动部门）；
+3. 设置部门管理员；
+4. 添加/移除部门成员；
+5. 删除部门（部门下仍有成员或子部门时需先处理）。
+
+部门管理员可以管理本部门及所有子部门：维护成员、重置成员密码、查看范围内审计，并对**本部门成员创建的应用和知识库**自动拥有 Owner 权限。技能不会自动继承部门管理员权限，需要单独授权；文档模块则使用另一套文件夹权限规则。完整规则见[权限分配](./permission_assignment)。
+
+## 4. 协作者与资源权限
+
+对于应用、知识库、技能等资源，需要先把成员/部门/群组添加为 **协作者**，再设置权限。
+
+![添加协作者](/imgs/guide/team_permissions/team_roles_permissions/image2.png)
+
+资源权限一般分为：
+
+| 资源   | 可使用          | 可编辑             | 可管理                      |
+| ------ | --------------- | ------------------ | --------------------------- |
+| 应用   | 对话、运行      | 修改配置、编排     | 添加/删除协作者、转移所有权 |
+| 知识库 | 在应用中引用    | 修改内容、训练数据 | 添加/删除协作者、转移所有权 |
+| 技能   | 在 Agent 中引用 | 修改技能内容       | 添加/删除协作者、转移所有权 |
+
+团队级权限在「权限」页统一配置：
+
+![团队权限](/imgs/team-permission.png)
+
+可以控制的团队级能力包括：创建应用、创建技能、创建知识库、创建 API 密钥、管理员。
+
+## 5. 特殊权限
+
+### 管理员
+
+- 可以管理资源协作者；
+- 不能修改或移除自己的管理员权限；
+- 不能修改或移除其他管理员；
+- 不能把管理员权限授予普通协作者。
+
+### Owner
+
+每个资源有唯一 Owner，拥有最高权限。Owner 可以转移所有权；转移后原 Owner 会失去该资源权限。
+
+### Root
+
+Root 是系统唯一超级管理员，对所有团队和资源拥有完全权限。
+
+## 6. 使用建议
+
+- **全员基础权限**：通过「全员群组」给团队设置一个基础权限，例如应用可使用。
+- **部门批量管理**：人员变动时只调整部门成员，不用逐个资源改权限。
+- **个人例外**：需要给某个人额外权限时，再单独给他/她授权；个人权限优先。
+- **审计追溯**：权限变更后可在 [审计日志](../../admin/audit-log) 查看操作记录。
+
+## 7. 开发者参考
+
+> 以下内容面向二次开发，普通用户可跳过。
+
+权限系统参考 Linux 权限设计，使用二进制权限位；Owner 为全 1。权限记录存储在 MongoDB 的 `resource_permissions` 集合，主要字段：
+
+- `teamId`：团队；
+- `tmbId` / `groupId` / `orgId`：权限主体（三选一）；
+- `resourceType`：资源类型（team/app/dataset/skill 等）；
+- `resourceId`：资源 ID，团队级资源为 `null`；
+- `permission`：权限值。
+
+Schema 定义在 `packages/service/support/permission/schema.ts`。
+
+```typescript
+export const ResourcePermissionSchema = new Schema({
+  teamId: { type: Schema.Types.ObjectId, ref: TeamCollectionName },
+  tmbId: { type: Schema.Types.ObjectId, ref: TeamMemberCollectionName },
+  groupId: { type: Schema.Types.ObjectId, ref: MemberGroupCollectionName },
+  orgId: { type: Schema.Types.ObjectId, ref: OrgCollectionName },
+  resourceType: {
+    type: String,
+    enum: Object.values(PerResourceTypeEnum),
+    required: true
+  },
+  permission: { type: Number, required: true },
+  resourceId: { type: Schema.Types.ObjectId }
+});
+```

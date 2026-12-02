@@ -1,0 +1,196 @@
+---
+title: 接口文档
+description: Ceprei 智能体平台 Next.js API 路由、鉴权方式与关键接口索引
+---
+
+平台的接口分为两层：
+
+- **稳定对外 API**：`/api/v1`、`/api/v2` 以及 OpenAPI 契约中的接口，适合外部系统集成；
+- **控制台内部 API**：`projects/app/src/pages/api` 下的业务路由，主要服务平台前端，接口可能随版本调整。
+
+本页给出内部接口的鉴权约定和关键接口索引。完整的 295 个 OpenAPI 契约见[全量接口契约](/api-reference/endpoints)；控制台内部路由不逐条展开，完整文件清单可查看 `projects/app/src/pages/api/`。
+
+## BaseURL 与鉴权
+
+所有接口的根地址是：
+
+```text
+http://<你的平台地址>/api
+```
+
+### 1. API Key
+
+```http
+Authorization: Bearer <apiKey>
+```
+
+用于对外接口和允许 API Key 的内部接口。API Key 是**成员级凭证**，请求会以该成员的身份和团队执行。
+
+### 2. Web 登录态
+
+浏览器请求使用 `fastgpt_token` Cookie，或在 Header 中传：
+
+```http
+token: <fastgpt_token>
+```
+
+登录态请求同时带 `teamId`、`tmbId` 等上下文，由服务端从会话中解析。
+
+### 3. Root Key
+
+部署配置了 `ROOT_KEY` 时，部分运维接口支持：
+
+```http
+rootkey: <ROOT_KEY>
+```
+
+Root 请求不受团队成员权限限制，只应在服务端到服务端调用中使用。
+
+### 4. 分享链接
+
+`/api/v1/chat/completions` 等接口还支持 `shareId` / `outLinkUid` 形式的分享鉴权；具体参数见 [OpenAPI 对话接口](/openapi/chat)。
+
+## 响应约定
+
+普通 JSON 接口通过 `NextAPI` 包装，成功响应通常是：
+
+```json
+{
+  "code": 200,
+  "data": {}
+}
+```
+
+错误响应：
+
+```json
+{
+  "code": 500,
+  "message": "错误说明",
+  "error": {}
+}
+```
+
+对话接口使用 SSE 流式响应，事件类型以 `event:` 返回。请求参数校验使用 `parseApiInput` + zod；入参错误返回 400，内部错误返回 500。
+
+## 对外稳定接口
+
+| 方法 | 路径                           | 用途           | 说明                                                             |
+| ---- | ------------------------------ | -------------- | ---------------------------------------------------------------- |
+| POST | `/api/v1/chat/completions`     | 发起对话（v1） | 兼容 OpenAI Chat Completions，支持流式/非流式                    |
+| POST | `/api/v2/chat/completions`     | 发起对话（v2） | 推荐新集成使用；支持 `appId`、交互节点恢复                       |
+| POST | `/api/v2/chat/stop`            | 停止生成       | 需要对应 chatId/appId                                            |
+| POST | `/api/v1/audio/transcriptions` | 语音转写       | OpenAI Whisper 兼容                                              |
+| 多种 | `/api/core/dataset/*`          | 知识库 OpenAPI | 需 API Key 与知识库权限，详见 [OpenAPI 知识库](/openapi/dataset) |
+| 多种 | `/api/core/app/*`              | 应用 OpenAPI   | 详见 [OpenAPI 应用](/openapi/app)                                |
+
+> 对外接口的完整请求/响应、错误码和示例以 `/apidoc/systemopenapi` 或 [OpenAPI 文档](/openapi/intro) 为准，本页不重复维护 schema。
+
+## 内部接口索引
+
+以下按业务域列出关键路由。路由文件全部位于 `projects/app/src/pages/api/`；每个 OpenAPI 契约的完整清单见[全量接口契约](/api-reference/endpoints)。
+
+### 应用与工作流
+
+| 路由                      | 用途                     |
+| ------------------------- | ------------------------ |
+| `/api/core/app/create`    | 创建应用/文件夹          |
+| `/api/core/app/detail`    | 获取应用详情             |
+| `/api/core/app/update`    | 更新应用配置/编排        |
+| `/api/core/app/publish`   | 发布应用版本             |
+| `/api/core/app/version/*` | 版本列表、回滚、自动保存 |
+| `/api/core/app/folder/*`  | 应用文件夹树/移动        |
+| `/api/core/app/tool/*`    | 工作流工具/插件          |
+| `/api/core/workflow/*`    | 工作流调试、运行         |
+
+### 知识库
+
+| 路由                                    | 用途                                          |
+| --------------------------------------- | --------------------------------------------- |
+| `/api/core/dataset/create`              | 创建知识库/文件夹                             |
+| `/api/core/dataset/collection/create/*` | 本地文件、链接、文本、图片、ZIP、图文混合导入 |
+| `/api/core/dataset/data/*`              | 分块读取、更新、删除、批量操作                |
+| `/api/core/dataset/training/*`          | 训练队列、进度、重试                          |
+| `/api/core/dataset/searchTest`          | 搜索测试（含图片查询）                        |
+| `/api/core/dataset/graph/*`             | GraphRAG 配置、构建、召回预览                 |
+| `/api/core/dataset/websiteDataset/*`    | Web 站点同步                                  |
+
+### 对话与通用聊天
+
+| 路由                         | 用途                               |
+| ---------------------------- | ---------------------------------- |
+| `/api/core/chat/chat/*`      | 会话创建、列表、置顶、重命名、删除 |
+| `/api/core/chat/item/*`      | 消息读取、反馈、引用               |
+| `/api/v2/chat/*`             | 新版通用聊天/应用对话              |
+| `/api/core/chat/helperBot/*` | 辅助机器人                         |
+
+### 文档管理
+
+| 路由                                | 用途                           |
+| ----------------------------------- | ------------------------------ |
+| `/api/core/doc/folder/*`            | 文档文件夹树、创建、改名、删除 |
+| `/api/core/doc/file/presign`        | 获取上传预签名                 |
+| `/api/core/doc/file/confirm`        | 确认上传                       |
+| `/api/core/doc/file/list`           | 文件列表                       |
+| `/api/core/doc/file/read`           | 原件读取/预览                  |
+| `/api/core/doc/file/delete`         | 批量删除                       |
+| `/api/core/doc/annotation/create`   | 发起自动标注                   |
+| `/api/core/doc/annotation/progress` | 查询标注进度                   |
+| `/api/core/doc/annotation/retry`    | 重试失败文件                   |
+| `/api/core/doc/annotation/cancel`   | 取消标注                       |
+
+### 团队、权限与账号
+
+| 路由                                             | 用途                           |
+| ------------------------------------------------ | ------------------------------ |
+| `/api/proApi/support/user/team/member/*`         | 成员列表、改名、重置密码、移除 |
+| `/api/proApi/support/user/team/org/*`            | 部门树、部门管理员、部门成员   |
+| `/api/proApi/support/user/team/group/*`          | 群组与群组成员                 |
+| `/api/proApi/support/user/team/collaborator/*`   | 团队级权限分配                 |
+| `/api/proApi/support/user/team/invitationLink/*` | 邀请链接                       |
+| `/api/proApi/core/app/collaborator/*`            | 应用协作者                     |
+| `/api/proApi/core/dataset/collaborator/*`        | 知识库协作者                   |
+| `/api/proApi/core/ai/skill/collaborator/*`       | 技能协作者                     |
+| `/api/proApi/core/ai/skill/changeOwner`          | 技能所有权转移                 |
+
+### AI 模型与沙箱
+
+| 路由                                                         | 用途                 |
+| ------------------------------------------------------------ | -------------------- |
+| `/api/core/ai/model/*`                                       | 模型配置、测试、列表 |
+| `/api/core/ai/sandbox/getTicket`                             | 云端沙箱连接票据     |
+| `/api/core/ai/sandbox/verifyTicket`                          | 预览/IDE 票据校验    |
+| `/api/core/ai/sandbox/local/pairing-token`                   | 生成 Windows 配对码  |
+| `/api/core/ai/sandbox/local/pair/claim`                      | 设备认领配对码       |
+| `/api/core/ai/sandbox/local/devices`                         | 本机设备列表         |
+| `/api/core/ai/sandbox/local/devices/:deviceId/roots/:rootId` | 更新本机目录权限     |
+| `/api/internal/local-sandbox/device-state`                   | 网关上报设备状态     |
+
+### 管理后台、日志与开放接口
+
+| 路由                             | 用途                 |
+| -------------------------------- | -------------------- |
+| `/api/admin/*`                   | 数据清理、系统管理   |
+| `/api/modelMonitor/log/*`        | 模型调用日志         |
+| `/api/modelMonitor/dashboard`    | 模型监控看板         |
+| `/api/support/openapi/*`         | API Key 管理         |
+| `/api/support/outLink/*`         | 分享链接/渠道发布    |
+| `/api/support/mcp/*`             | MCP 服务             |
+| `/api/apidoc/devapi.json`        | Dev API OpenAPI JSON |
+| `/api/apidoc/systemopenapi.json` | System OpenAPI JSON  |
+
+## 接入建议
+
+- 对外系统优先使用 `/api/v1`、`/api/v2` 或 System OpenAPI，不要依赖控制台内部路由；
+- 内部路由可能随前端版本调整，升级前请对比源文件或 OpenAPI；
+- 请求体统一用 zod schema；新增接口应在 `packages/global/openapi/` 声明契约；
+- 权限不足通常返回 403/500 业务错误，不要只根据 HTTP 状态判断；
+- 对话接口是 SSE，客户端需要处理 `event:`、`data:` 和结束事件。
+
+## 源码位置
+
+- 路由：`projects/app/src/pages/api/`
+- 请求/响应契约：`packages/global/openapi/`
+- 统一入口/响应：`packages/service/common/middle/entry.ts`
+- 鉴权：`packages/service/support/permission/auth/common.ts`
+- 全量接口契约：[endpoints](/api-reference/endpoints)

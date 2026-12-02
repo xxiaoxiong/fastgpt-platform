@@ -1,0 +1,10 @@
+{
+  "title": "Workspace",
+  "root": false,
+  "pages": [
+    "team",
+    "docManagement",
+    "customDomain",
+    "localSandbox"
+  ]
+}

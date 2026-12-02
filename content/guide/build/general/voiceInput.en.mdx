@@ -1,0 +1,41 @@
+---
+title: Voice Input
+description: FastGPT voice input and automatic voice reply configuration
+---
+
+Voice input lets users record audio in the chat and automatically transcribe it to text. It is useful for mobile, customer support, and on-site scenarios where typing is inconvenient.
+
+## Configuration Entry
+
+In the app editor, find **Voice Input** under **App Settings** and click the **Enable / Disable** button to open the configuration dialog:
+
+![Voice input settings](/imgs/voice-input-config-full.png)
+
+## Enable Voice Input
+
+When enabled, a microphone icon appears in the chat input. Click it to start recording; after recording finishes, the speech is transcribed to text.
+
+If the browser or current environment does not support speech recognition, the chat shows "Your browser does not support voice input".
+
+## Auto Send
+
+When **Auto Send** is enabled, the transcribed text is sent immediately. When disabled, the text is placed in the input box for the user to review and send manually.
+
+## Automatic Voice Reply
+
+**Automatic Voice Reply** is only shown after **Auto Send** is enabled. When enabled, answers to questions sent via voice input are played automatically as speech.
+
+This also requires:
+
+- The app's **Speech Playback** is not set to **Off**;
+- The browser or device can play audio.
+
+If speech playback is off, the dialog shows "You have not enabled speech playback, so this feature is unavailable". Manually typed questions do not trigger automatic voice replies.
+
+![Voice input entry](/imgs/voice-input-chat.png)
+
+## Recommendations
+
+- Enable voice input for mobile or on-site apps to improve input efficiency.
+- If transcription accuracy is critical, disable Auto Send so users can review the text first.
+- For continuous voice interaction, enable both Auto Send and Automatic Voice Reply.

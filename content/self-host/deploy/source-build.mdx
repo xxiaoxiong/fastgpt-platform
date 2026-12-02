@@ -1,0 +1,122 @@
+---
+title: 商密网源码构建部署
+description: 在无外网或商密网环境用源码构建镜像并离线部署 FastGPT
+---
+
+本方案适用于无法直接拉取公网镜像的商密网/内网环境：在构建机用源码构建 FastGPT 镜像，导出镜像包，拷贝到目标服务器后离线导入并启动。
+
+> 更完整的 compose 改动、端口表和验证步骤见仓库 `deploy/source-build/` 下的部署教程。
+
+## 1. 准备
+
+- 构建机：可以访问源码和 Docker Hub/npm（或已有离线依赖）；
+- 目标服务器：已安装 Docker 和 Docker Compose；
+- 源码：本仓库完整源码；
+- 镜像包：主应用、Agent Sandbox Proxy、Agent Sandbox Runtime，以及 OpenSandbox 基础设施镜像。
+
+如果构建机也不能访问外网，需要先在有网机器上拉取基础镜像并 `docker save` 带到构建机。
+
+## 2. 构建镜像
+
+```bash
+cd /path/to/FastGPT-4.15.0
+
+# 主应用
+docker build -f projects/app/Dockerfile -t fastgpt:agentv2-4.17.2 .
+
+# Agent Sandbox Proxy
+docker build -f projects/agent-sandbox-proxy/Dockerfile \
+  -t fastgpt-agent-sandbox-proxy:v0.3.0-preview \
+  ./projects/agent-sandbox-proxy
+
+# Agent Sandbox Runtime
+docker build -f projects/agent-sandbox/Dockerfile \
+  -t fastgpt-agent-sandbox:v0.3.0-preview .
+```
+
+还需要以下 OpenSandbox 基础设施镜像（4.17 文件工具必需）：
+
+```text
+sandbox-registry.cn-zhangjiakou.cr.aliyuncs.com/opensandbox/server:v0.2.2
+sandbox-registry.cn-zhangjiakou.cr.aliyuncs.com/opensandbox/execd:v1.0.21
+sandbox-registry.cn-zhangjiakou.cr.aliyuncs.com/opensandbox/egress:v1.1.5
+```
+
+## 3. 导出、校验和导入
+
+```bash
+# 构建机导出
+docker save -o fastgpt-agentv2-4.17.2-images.tar \
+  fastgpt:agentv2-4.17.2 \
+  fastgpt-agent-sandbox-proxy:v0.3.0-preview \
+  fastgpt-agent-sandbox:v0.3.0-preview
+sha256sum fastgpt-agentv2-4.17.2-images.tar > fastgpt-agentv2-4.17.2-images.tar.sha256
+
+# 上传到服务器（镜像大时可 split 分卷）
+scp fastgpt-agentv2-4.17.2-images.tar* root@<服务器IP>:/opt/fastgpt/
+
+# 服务器校验并导入
+cd /opt/fastgpt
+sha256sum -c fastgpt-agentv2-4.17.2-images.tar.sha256
+docker load -i fastgpt-agentv2-4.17.2-images.tar
+```
+
+## 4. 修改 compose
+
+主应用镜像改为本地镜像：
+
+```yaml
+fastgpt-app:
+  image: fastgpt:agentv2-4.17.2
+```
+
+Agent Sandbox 相关配置：
+
+```yaml
+x-agent-sandbox-config:
+  AGENT_SANDBOX_PROXY_URL: ws://<服务器IP>:3007
+  AGENT_SANDBOX_PREVIEW_PROXY_URL: http://<服务器IP>:3008
+  AGENT_SANDBOX_OPENSANDBOX_IMAGE_REPO: fastgpt-agent-sandbox
+  AGENT_SANDBOX_OPENSANDBOX_IMAGE_TAG: v0.3.0-preview
+```
+
+OpenSandbox 基础设施镜像同步到对应版本，并按 `opensandbox-config.toml` 配置 `execd_image` 和 `egress.image`。
+
+## 5. 启动与验证
+
+```bash
+docker compose up -d
+docker compose -f docker-compose.agent-sandbox.yml up -d
+docker compose ps
+docker compose -f docker-compose.agent-sandbox.yml ps
+
+curl -s http://127.0.0.1:3008/health
+```
+
+浏览器验证：
+
+1. 打开主应用，登录管理员账号；
+2. 新建一个对话 Agent V2 应用；
+3. 在调试预览中生成一个 HTML 文件并打开预览；
+4. 检查预览地址是否为 `http://<服务器IP>:3008/preview/...`；
+5. 在虚拟机文件管理器里列出目录，确认沙箱正常。
+
+> 旧沙箱不会自动更换镜像或 execd，请用新对话测试。
+
+## 6. 常见问题
+
+**镜像导入后启动失败？**
+
+检查镜像名和 compose 中的 `image` 是否一致，以及 `docker images` 是否能看到对应 tag。
+
+**沙箱预览打不开？**
+
+检查 Proxy 容器是否启动、3007/3008 端口是否开放、`AGENT_SANDBOX_PROXY_URL` 是否为容器可访问的地址。
+
+**内网无法拉取 OpenSandbox 镜像？**
+
+在可联网机器上拉取后 `docker save`，拷贝到目标服务器 `docker load`；或把镜像同步到内网 Registry。
+
+**源码构建很慢？**
+
+可以给主应用 Dockerfile 传 `--build-arg proxy=taobao` 等参数使用国内镜像源；具体参数以仓库 Dockerfile 为准。

@@ -1,0 +1,207 @@
+---
+title: 数据表
+description: Ceprei 智能体平台 MongoDB 集合、核心字段与关联关系速查
+---
+
+本页是平台元数据的**集合字典**，内容来自 `packages/service/**/schema.ts` 中的 Mongoose 定义。
+
+平台的持久化分为四层，不要混在一起看：
+
+| 存储       | 用途                                                   | 是否在本页 |
+| ---------- | ------------------------------------------------------ | ---------- |
+| MongoDB    | 团队、应用、知识库、对话、权限、审计等元数据           | 是         |
+| 向量数据库 | 知识库分块的向量索引（PostgreSQL/pgvector、Milvus 等） | 否         |
+| S3 / MinIO | 文档原件、图片、附件、导出文件                         | 否         |
+| Redis      | 缓存、锁、心跳、运行时状态                             | 否         |
+
+## 关系总览
+
+```text
+users 1 ── n team_members n ── 1 teams
+teams 1 ── n team_orgs 1 ── n team_org_members
+teams 1 ── n resource_permissions ──> app / dataset / skill
+teams 1 ── n apps 1 ── n app_versions
+apps 1 ── n chats 1 ── n chatitems
+teams 1 ── n datasets 1 ── n dataset_collections 1 ── n dataset_datas
+datasets 1 ── n dataset_graphs / dataset_graph_entities / dataset_graph_triples
+teams 1 ── n doc_folders 1 ── n doc_files 1 ── n doc_annotation_tasks
+teams 1 ── n agent_local_devices 1 ── n agent_local_bindings
+teams 1 ── n openapi / outlinks / mcp_keys
+```
+
+## 账号、团队与权限
+
+| 集合                   | 模型/文件                                       | 用途                       | 关键字段                                                                         |
+| ---------------------- | ----------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------- |
+| `users`                | `MongoUser` / `support/user/schema.ts`          | 登录账号                   | `username`、`password`、`status`、`timezone`、`language`、`lastLoginTmbId`       |
+| `teams`                | `MongoTeam` / `support/user/team/teamSchema.ts` | 团队                       | `name`、`ownerId`、`avatar`、`balance`、`deleteTime`                             |
+| `team_members`         | `MongoTeamMember` / `teamMemberSchema.ts`       | 用户在团队内的成员身份     | `teamId`、`userId`、`name`、`status`、`role`                                     |
+| `team_invitations`     | `MongoInvitation`                               | 邀请链接                   | `linkId`、`teamId`、`usedTimesLimit`、`forbidden`、`expires`、`members`、`orgId` |
+| `team_member_groups`   | `MongoMemberGroup`                              | 群组                       | `teamId`、`name`、`avatar`                                                       |
+| `team_group_members`   | `MongoGroupMember`                              | 群组成员                   | `groupId`、`tmbId`                                                               |
+| `team_orgs`            | `MongoOrgModel`                                 | 部门树                     | `teamId`、`name`、`path`、`pathId`                                               |
+| `team_org_members`     | `MongoOrgMember`                                | 部门成员                   | `teamId`、`orgId`、`tmbId`                                                       |
+| `team_org_admins`      | `MongoOrgAdmin`                                 | 部门管理员                 | `teamId`、`orgId`、`tmbId`                                                       |
+| `resource_permissions` | `MongoResourcePermission`                       | 成员/部门/群组对资源的权限 | `teamId`、`resourceType`、`resourceId`、`tmbId/groupId/orgId`、`permission`      |
+| `auth_codes`           | `MongoUserAuth`                                 | 注册/找回密码验证码        | `key`、`code`、`type`、`openid`、`expiredTime`                                   |
+
+### 资源权限表要点
+
+- 成员、部门、群组三选一：`tmbId` / `orgId` / `groupId`；
+- `resourceType` 取 `team`、`app`、`dataset`、`agentSkill` 等；
+- 团队级资源的 `resourceId` 为空；
+- 个人权限存在时覆盖部门/群组权限；没有个人权限时才合并部门+群组；
+- Root 不依赖此集合，始终拥有完整权限。
+
+## 应用、技能与插件
+
+| 集合                      | 用途                      | 关键字段                                                                              |
+| ------------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
+| `apps`                    | 应用/智能体/工作流/文件夹 | `parentId`、`teamId`、`tmbId`、`type`、`version`、`modules`、`edges`、`chatConfig`    |
+| `app_versions`            | 应用发布/自动保存版本     | `appId`、`tmbId`、`time`、`nodes`、`edges`、`chatConfig`、`isPublish`、`resourceRefs` |
+| `app_templates`           | 应用模板                  | `templateId`、`name`、`type`、`config`                                                |
+| `app_template_types`      | 模板分类                  | `typeName`                                                                            |
+| `app_log_keys`            | 应用日志键                | `teamId`、`appId`、`key`                                                              |
+| `app_records`             | 应用运行记录              | `teamId`、`tmbId`、`appId`、`source`                                                  |
+| `app_registrations`       | 应用注册信息              | `teamId`、`appId`、`type`                                                             |
+| `agent_skills`            | 技能                      | `teamId`、`tmbId`、`parentId`、`type`、`source`、`inheritPermission`                  |
+| `agent_skills_versions`   | 技能版本                  | `skillId`、`versionId`、`tmbId`                                                       |
+| `team_installed_plugins`  | 团队安装的插件            | `teamId`、`pluginId`                                                                  |
+| `app_plugin_groups`       | 插件分组                  | `groupId`、`name`                                                                     |
+| `system_plugin_tools`     | 系统插件工具              | `pluginId`、`name`、`version`                                                         |
+| `system_plugin_tool_tags` | 系统插件标签              | `tagId`、`name`                                                                       |
+| `eval`                    | 应用评测任务              | `teamId`、`tmbId`、`appId`、`name`、`status`                                          |
+| `eval_items`              | 评测题目与结果            | `evalId`、`question`、`expectedResponse`、`status`、`score`                           |
+
+### 应用运行位置字段
+
+`apps.chatConfig` 不是独立集合，其中与应用运行位置相关的字段：
+
+- `sandboxTarget` : `cloud` / `local`；
+- `sandboxLocalRootId` : 本机授权目录 ID；
+- `sandboxShellEnabled` : 是否允许本机命令执行。
+
+## 知识库与图谱
+
+| 集合                            | 用途                       | 关键字段                                                                                              |
+| ------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `datasets`                      | 知识库/知识库文件夹        | `parentId`、`teamId`、`tmbId`、`type`、`vectorModel`、`agentModel`、`vlmModel`、`chunkSettings`       |
+| `dataset_collections`           | 知识库集合/文件夹          | `parentId`、`datasetId`、`type`、`name`、`tags`、`chunkSettings`                                      |
+| `dataset_datas`                 | 分块数据                   | `datasetId`、`collectionId`、`q`、`a`、`imageId`、`indexes`、`history`                                |
+| `dataset_data_texts`            | 分块全文文本               | `dataId`、`text`                                                                                      |
+| `dataset_trainings`             | 训练队列                   | `datasetId`、`collectionId`、`mode`、`status`                                                         |
+| `dataset_collection_tags`       | 集合标签                   | `teamId`、`tag`                                                                                       |
+| `dataset_migration_logs`        | 数据迁移记录               | `batchId`、`status`                                                                                   |
+| `dataset_graphs`                | 知识库图谱配置             | `datasetId`、`vectorDatasetId`、`config`、`lastBuildStartedAt`、`retrievalEnabled`、`retrievalParams` |
+| `dataset_graph_entities`        | 图谱实体                   | `datasetId`、`entityId`、`name`、`type`                                                               |
+| `dataset_graph_entity_mentions` | 实体提及                   | `entityId`、`datasetId`、`collectionId`                                                               |
+| `dataset_graph_triples`         | 图谱三元组                 | `datasetId`、`tripleId`、`source`、`target`、`relation`                                               |
+| `dataset_graph_triple_mentions` | 三元组提及                 | `tripleId`、`datasetId`                                                                               |
+| `graphs`                        | 本体知识图谱注册表（实验） | `teamId`、`tmbId`、`name`、`status`、`classCount`、`entityCount`、`relationCount`                     |
+| `graph_ontologies`              | 本体定义版本               | `graphId`、`version`、`label`、`entities`、`objectProperties`                                         |
+
+### 知识库数据流
+
+```text
+dataset_collections（文件/网页/图片集合）
+  → dataset_trainings（解析/分块/向量化队列）
+  → dataset_datas（q/a 分块）
+  → dataset_data_texts（全文检索文本）
+  → 向量数据库（embedding 索引）
+```
+
+`dataset_datas.indexes` 保存分块的多路索引信息（文本、图片、图谱等），向量本身在外部向量库。
+
+## 文档管理
+
+| 集合                   | 用途         | 关键字段                                                                                                     |
+| ---------------------- | ------------ | ------------------------------------------------------------------------------------------------------------ |
+| `doc_folders`          | 文档文件夹树 | `teamId`、`orgId`、`type`、`parentId`、`name`、`path`                                                        |
+| `doc_files`            | 文档原件     | `uuid`、`teamId`、`folderId`、`orgId`、`name`、`ext`、`size`、`fileKey`、`uploaderTmbId`、`annotationStatus` |
+| `doc_annotation_tasks` | 自动标注任务 | `fileId`、`datasetId`、`status`、`progress`、`error`                                                         |
+
+文档模块使用独立的 `doc_folders` 权限模型，不写 `resource_permissions`。
+
+## 对话
+
+| 集合                    | 用途              | 关键字段                                                                              |
+| ----------------------- | ----------------- | ------------------------------------------------------------------------------------- |
+| `chats`                 | 会话              | `chatId`、`teamId`、`tmbId`、`sourceType`、`appId`、`appVersionId`、`title`、`source` |
+| `chatitems`             | 消息              | `chatId`、`dataId`、`appId`、`obj`、`value`、`time`、`hideInUI`                       |
+| `chat_item_responses`   | 消息节点原始响应  | `chatId`、`dataId`、`response`                                                        |
+| `chat_settings`         | 对话配置          | `teamId`、`appId`、`chatId`、`settings`                                               |
+| `chat_favourite_apps`   | 收藏应用          | `teamId`、`tmbId`、`appId`                                                            |
+| `chat_input_guides`     | 输入引导          | `appId`、`text`、`order`                                                              |
+| `helper_bot_chats`      | 辅助机器人会话    | `userId`、`type`                                                                      |
+| `helper_bot_chat_items` | 辅助机器人消息    | `chatId`、`obj`                                                                       |
+| `chat.files`            | 聊天附件 GridFS   | `metadata`                                                                            |
+| `dataset.files`         | 知识库文件 GridFS | `metadata`                                                                            |
+| `image`                 | 图片资源          | `teamId`、`type`、`ref`                                                               |
+
+> `chatitems` 是历史集合名（没有下划线）；`chats.appId` 在非 App 会话中实际表示 `sourceId`，字段名保留是为了兼容旧数据。
+
+## AI 与沙箱
+
+| 集合                         | 用途                    | 关键字段                                                       |
+| ---------------------------- | ----------------------- | -------------------------------------------------------------- |
+| `system_models`              | 系统模型配置            | `model`、`type`、`metadata`                                    |
+| `agent_sandbox_instances_v2` | 云端沙箱实例            | `id`、`provider`、`status`、`repository`                       |
+| `agent_local_devices`        | 本机设备                | `deviceId`、`userId`、`runtimeId`、`status`、`roots`           |
+| `agent_local_bindings`       | 会话/应用与设备目录绑定 | `sandboxId`、`userId`、`deviceId`、`runtimeId`、`rootId`       |
+| `agent_local_pairing_tokens` | 本机配对码              | `tokenHash`、`userId`、`expiresAt`、`usedAt`                   |
+| `agent_local_audit`          | 本机工具/命令审计       | `userId`、`sandboxId`、`deviceId`、`tool`、`command`、`result` |
+
+`agent_local_devices.roots` 是内嵌数组，保存 `rootId`、`label`、`pathHint`、`readOnly`、`shellEnabled`、`shellSecurity`、`shellAsk`、`shellConfigVersion`。完整绝对路径只存在 Windows 设备侧。
+
+## 开放接口、发布与计费
+
+| 集合                    | 用途              | 关键字段                                                                      |
+| ----------------------- | ----------------- | ----------------------------------------------------------------------------- |
+| `openapi`               | API Key           | `teamId`、`tmbId`、`apiKey`、`usageTokens`、`appId`、`limit`                  |
+| `outlinks`              | 分享链接/渠道发布 | `shareId`、`teamId`、`appId`、`type`、`name`                                  |
+| `mcp_keys`              | MCP 密钥          | `name`、`key`、`teamId`                                                       |
+| `usages`                | 使用记录          | `teamId`、`tmbId`、`source`、`totalPoints`、`appId`、`datasetId`、`skillId`   |
+| `usage_items`           | 使用明细          | `teamId`、`usageId`、`name`、`amount`、`inputTokens`、`outputTokens`、`model` |
+| `team_subscriptions`    | 团队套餐          | `teamId`、`type`、`startTime`、`expireTime`                                   |
+| `team_sub_coupons`      | 订阅优惠券        | `key`、`teamId`、`status`                                                     |
+| `team_discount_coupons` | 折扣券            | `teamId`、`type`、`startTime`、`expiredTime`、`usedAt`                        |
+| `promotionRecord`       | 推广记录          | `userId`、`amount`                                                            |
+
+## 审计、日志与系统
+
+| 集合                  | 用途                  | 关键字段                                                                          |
+| --------------------- | --------------------- | --------------------------------------------------------------------------------- |
+| `operationLogs`       | 团队审计日志          | `teamId`、`tmbId`、`event`、`timestamp`、`params`                                 |
+| `model_call_logs`     | 模型调用日志          | `teamId`、`model`、`code`、`inputTokens`、`outputTokens`、`duration`、`requestAt` |
+| `llm_request_records` | LLM 原始请求/响应追踪 | `teamId`、`requestId`、`body`、`response`、`createdAt`                            |
+| `app_chat_logs`       | 应用对话日志          | `appId`、`teamId`、`chatId`                                                       |
+| `tracks`              | 行为埋点              | `event`、`userId`、`teamId`                                                       |
+| `systemConfigs`       | 系统配置              | `type`、`value`                                                                   |
+| `system_logs`         | 系统日志              | `text`、`level`                                                                   |
+| `system_count_limits` | 次数限制              | `key`、`count`、`expiresAt`                                                       |
+| `frequency_limit`     | 频率限制              | `eventId`、`count`、`expiresAt`                                                   |
+| `system_timer_locks`  | 定时任务锁            | `timerId`、`expiresAt`                                                            |
+| `s3_ttls`             | S3 临时对象过期       | `bucketName`、`key`、`expiredTime`                                                |
+| `buffer_tts`          | TTS 缓冲              | `bufferId`、`type`                                                                |
+
+## 字段阅读说明
+
+- 表中列出的是关键字段，不是集合的全部字段；完整字段、默认值和索引以对应 `schema.ts` 为准。
+- `teamId`、`tmbId` 是所有业务数据的隔离边界；查询必须先带团队或成员条件。
+- `parentId` 表示文件夹/树形结构；`null` 表示根。
+- 软删除通常使用 `deleteTime` 或 `status`，不是物理删除。
+- `tmbId` 是**团队成员 ID**，不是用户 ID；`userId` 才是账号 ID。
+- 时间字段多为 `Date`；日志类集合可能按保留策略清理，具体见部署配置。
+- MongoDB 集合名区分大小写；`chatitems`、`operationLogs` 等历史命名不要按新规范改写。
+
+## 源码位置
+
+- 账号/团队/权限：`packages/service/support/user/`、`packages/service/support/permission/`
+- 应用/技能/插件：`packages/service/core/app/`、`core/ai/skill/`、`core/plugin/`
+- 知识库/图谱：`packages/service/core/dataset/`、`core/graph/`
+- 文档：`packages/service/core/doc/`
+- 对话：`packages/service/core/chat/`
+- 沙箱：`packages/service/core/ai/sandbox/`
+- 计费/审计/日志：`packages/service/support/wallet/`、`support/user/audit/`、`core/ai/modelCallLog/`
+
+> 本页只描述 MongoDB 元数据；向量库、S3、Redis 的表结构请参考对应部署文档。

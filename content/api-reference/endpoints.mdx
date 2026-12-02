@@ -1,0 +1,423 @@
+---
+title: 全量接口契约
+description: 从 packages/global/openapi 汇总的全部 OpenAPI 接口与源码说明
+---
+
+本页从 `packages/global/openapi/**/*.ts` 提取，共 295 个接口契约。每条包含 HTTP 方法、路径、源码中的 `summary` 和契约文件。
+
+> 请求/响应 schema 以源码中的 zod schema 为准；在线调试请访问 `/apidoc/devapi` 或 `/apidoc/systemopenapi`。
+
+<details>
+<summary><strong>admin</strong> · 14 个接口</summary>
+
+| 方法 | 路径                                             | 说明                    | 契约文件                             |
+| ---- | ------------------------------------------------ | ----------------------- | ------------------------------------ |
+| POST | `/admin/core/app/getApps`                        | 获取应用列表            | `admin/core/app/index.ts`            |
+| GET  | `/admin/core/dashboard/getAppStats`              | 获取应用全局统计        | `admin/core/dashboard/index.ts`      |
+| GET  | `/admin/core/dashboard/getChatFormData`          | 获取对话统计数据        | `admin/core/dashboard/index.ts`      |
+| POST | `/admin/core/dashboard/getCostFormData`          | 获取消费统计数据        | `admin/core/dashboard/index.ts`      |
+| GET  | `/admin/core/dashboard/getDatasetStats`          | 获取知识库全局统计      | `admin/core/dashboard/index.ts`      |
+| GET  | `/admin/core/dashboard/getPaysFormData`          | 获取支付统计数据        | `admin/core/dashboard/index.ts`      |
+| GET  | `/admin/core/dashboard/getUserFormData`          | 获取用户注册统计数据    | `admin/core/dashboard/index.ts`      |
+| GET  | `/admin/core/dashboard/getUserStats`             | 获取用户全局统计        | `admin/core/dashboard/index.ts`      |
+| GET  | `/admin/core/dashboard/getWorkflowQpmRange`      | 获取工作流 QPM 范围分布 | `admin/core/dashboard/index.ts`      |
+| POST | `/admin/support/user/inform/sendSystemInform`    | 发送系统通知给所有用户  | `admin/support/user/inform/index.ts` |
+| POST | `/admin/support/user/inform/updateActivityAd`    | 更新活动广告            | `admin/support/user/inform/index.ts` |
+| POST | `/admin/support/user/inform/updateOperationalAd` | 更新运营广告            | `admin/support/user/inform/index.ts` |
+| POST | `/admin/support/user/inform/updateSystemModal`   | 更新系统弹窗内容        | `admin/support/user/inform/index.ts` |
+| POST | `/admin/support/user/login`                      | 管理员登录              | `admin/support/user/login/index.ts`  |
+
+</details>
+
+<details>
+<summary><strong>API</strong> · 1 个接口</summary>
+
+| 方法 | 路径                            | 说明         | 契约文件                     |
+| ---- | ------------------------------- | ------------ | ---------------------------- |
+| POST | `/api/support/user/team/update` | 更新团队信息 | `support/user/team/index.ts` |
+
+</details>
+
+<details>
+<summary><strong>core/ai</strong> · 33 个接口</summary>
+
+| 方法   | 路径                                                       | 说明                            | 契约文件                   |
+| ------ | ---------------------------------------------------------- | ------------------------------- | -------------------------- |
+| POST   | `/core/ai/agent/createQuestionGuide`                       | 创建问题引导                    | `core/ai/agent/index.ts`   |
+| POST   | `/core/ai/agent/v2/createQuestionGuide`                    | 创建会话问题引导                | `core/ai/agent/index.ts`   |
+| GET    | `/core/ai/record/getRecord`                                | 获取 LLM 请求追踪记录           | `core/ai/index.ts`         |
+| POST   | `/core/ai/sandbox/checkExist`                              | 检查沙盒是否存在                | `core/ai/sandbox/index.ts` |
+| POST   | `/core/ai/sandbox/download`                                | 下载沙盒文件或目录              | `core/ai/sandbox/index.ts` |
+| POST   | `/core/ai/sandbox/getHtmlPreviewLink`                      | 获取 HTML 文件预览链接          | `core/ai/sandbox/index.ts` |
+| POST   | `/core/ai/sandbox/getTicket`                               | 获取沙盒 WebSocket 临时凭证     | `core/ai/sandbox/index.ts` |
+| GET    | `/core/ai/sandbox/local/agent`                             | 获取本机沙箱 Windows 安装包信息 | `core/ai/sandbox/local.ts` |
+| GET    | `/core/ai/sandbox/local/agent/download`                    | 下载本机沙箱 Windows 安装包     | `core/ai/sandbox/local.ts` |
+| GET    | `/core/ai/sandbox/local/devices`                           | 获取本机沙箱设备列表            | `core/ai/sandbox/local.ts` |
+| DELETE | `/core/ai/sandbox/local/devices/{deviceId}`                | 解除本机设备配对                | `core/ai/sandbox/local.ts` |
+| PUT    | `/core/ai/sandbox/local/devices/{deviceId}/roots/{rootId}` | 更新本机授权目录                | `core/ai/sandbox/local.ts` |
+| POST   | `/core/ai/sandbox/local/pair/claim`                        | Windows Agent 认领配对码        | `core/ai/sandbox/local.ts` |
+| POST   | `/core/ai/sandbox/local/pairing-token`                     | 生成本机沙箱配对码              | `core/ai/sandbox/local.ts` |
+| POST   | `/core/ai/sandbox/upload`                                  | 上传文件到沙盒                  | `core/ai/sandbox/index.ts` |
+| GET    | `/core/ai/skill/apps`                                      | 查询引用技能的应用              | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/create`                                    | 创建技能                        | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/debugChat`                                 | 技能调试对话                    | `core/ai/skill/index.ts`   |
+| DELETE | `/core/ai/skill/delete`                                    | 删除技能                        | `core/ai/skill/index.ts`   |
+| GET    | `/core/ai/skill/detail`                                    | 获取技能详情                    | `core/ai/skill/index.ts`   |
+| GET    | `/core/ai/skill/export`                                    | 导出技能编辑区                  | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/folder/create`                             | 创建技能文件夹                  | `core/ai/skill/index.ts`   |
+| GET    | `/core/ai/skill/folder/path`                               | 获取技能文件夹路径              | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/import`                                    | 导入技能                        | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/list`                                      | 获取技能列表                    | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/runtime/getStatus`                         | 获取技能编辑沙盒 runtime 状态   | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/runtime/init`                              | 初始化技能编辑沙盒 runtime      | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/runtime/upgrade`                           | 触发技能编辑沙盒 runtime 升级   | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/save-deploy`                               | 保存并发布技能                  | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/update`                                    | 更新技能                        | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/version/list`                              | 获取技能版本列表                | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/version/switch`                            | 切换技能当前版本                | `core/ai/skill/index.ts`   |
+| POST   | `/core/ai/skill/version/update`                            | 更新技能版本名称                | `core/ai/skill/index.ts`   |
+
+</details>
+
+<details>
+<summary><strong>core/app</strong> · 36 个接口</summary>
+
+| 方法   | 路径                                    | 说明                         | 契约文件                       |
+| ------ | --------------------------------------- | ---------------------------- | ------------------------------ |
+| POST   | `/core/app/copy`                        | 复制应用                     | `core/app/common/index.ts`     |
+| POST   | `/core/app/create`                      | 创建应用                     | `core/app/common/index.ts`     |
+| DELETE | `/core/app/del`                         | 删除应用                     | `core/app/common/index.ts`     |
+| GET    | `/core/app/detail`                      | 获取应用详情                 | `core/app/common/index.ts`     |
+| POST   | `/core/app/folder/create`               | 创建应用文件夹               | `core/app/folder/index.ts`     |
+| GET    | `/core/app/folder/path`                 | 获取应用文件夹路径           | `core/app/folder/index.ts`     |
+| POST   | `/core/app/getBasicInfo`                | 批量获取应用基础信息         | `core/app/common/index.ts`     |
+| GET    | `/core/app/getPermission`               | 获取应用权限                 | `core/app/permission/index.ts` |
+| POST   | `/core/app/httpTools/create`            | 创建 HTTP 工具集             | `core/app/httpTools/index.ts`  |
+| POST   | `/core/app/httpTools/getApiSchemaByUrl` | 通过 URL 解析 OpenAPI Schema | `core/app/httpTools/index.ts`  |
+| POST   | `/core/app/httpTools/runTool`           | 运行 HTTP 工具               | `core/app/httpTools/index.ts`  |
+| PUT    | `/core/app/httpTools/update`            | 更新 HTTP 工具集             | `core/app/httpTools/index.ts`  |
+| POST   | `/core/app/list`                        | 获取应用列表                 | `core/app/common/index.ts`     |
+| POST   | `/core/app/logs/exportLogs`             | 导出应用日志                 | `core/app/log/index.ts`        |
+| GET    | `/core/app/logs/getLogKeys`             | 获取应用日志键               | `core/app/log/index.ts`        |
+| POST   | `/core/app/logs/getUsers`               | 获取日志用户列表             | `core/app/log/index.ts`        |
+| POST   | `/core/app/logs/list`                   | 获取应用日志列表             | `core/app/log/index.ts`        |
+| PUT    | `/core/app/logs/updateLogKeys`          | 更新应用日志键               | `core/app/log/index.ts`        |
+| POST   | `/core/app/mcpTools/create`             | 创建 MCP 工具集              | `core/app/mcpTools/index.ts`   |
+| GET    | `/core/app/mcpTools/getChildren`        | 获取 MCP 工具列表            | `core/app/mcpTools/index.ts`   |
+| POST   | `/core/app/mcpTools/getTools`           | 解析 MCP 工具列表            | `core/app/mcpTools/index.ts`   |
+| POST   | `/core/app/mcpTools/runTool`            | 运行 MCP 工具                | `core/app/mcpTools/index.ts`   |
+| PUT    | `/core/app/mcpTools/update`             | 更新 MCP 工具集              | `core/app/mcpTools/index.ts`   |
+| PUT    | `/core/app/resumeInheritPermission`     | 恢复继承权限                 | `core/app/permission/index.ts` |
+| GET    | `/core/app/template/detail`             | 获取应用模板详情             | `core/app/template/index.ts`   |
+| GET    | `/core/app/template/list`               | 获取应用模板列表             | `core/app/template/index.ts`   |
+| GET    | `/core/app/tool/getPreviewNode`         | 获取工具节点信息             | `core/app/tool/index.ts`       |
+| POST   | `/core/app/tool/getSystemToolTemplates` | 获取系统工具模板列表         | `core/app/tool/index.ts`       |
+| GET    | `/core/app/tool/path`                   | 获取工具路径                 | `core/app/tool/index.ts`       |
+| POST   | `/core/app/transitionWorkflow`          | 转换为工作流应用             | `core/app/common/index.ts`     |
+| PUT    | `/core/app/update`                      | 更新应用                     | `core/app/common/index.ts`     |
+| GET    | `/core/app/version/detail`              | 获取应用版本详情             | `core/app/version/index.ts`    |
+| GET    | `/core/app/version/latest`              | 获取应用最新版本             | `core/app/version/index.ts`    |
+| POST   | `/core/app/version/list`                | 获取应用版本列表             | `core/app/version/index.ts`    |
+| POST   | `/core/app/version/publish`             | 发布或保存应用版本           | `core/app/version/index.ts`    |
+| PUT    | `/core/app/version/update`              | 更新应用版本名称             | `core/app/version/index.ts`    |
+
+</details>
+
+<details>
+<summary><strong>core/chat</strong> · 37 个接口</summary>
+
+| 方法   | 路径                                           | 说明                            | 契约文件                        |
+| ------ | ---------------------------------------------- | ------------------------------- | ------------------------------- |
+| POST   | `/core/chat/chatTest`                          | 测试对话（调试）                | `core/chat/completion/index.ts` |
+| POST   | `/core/chat/feedback/adminUpdate`              | 标注反馈                        | `core/chat/feedback/index.ts`   |
+| POST   | `/core/chat/feedback/closeCustom`              | 关闭自定义反馈                  | `core/chat/feedback/index.ts`   |
+| POST   | `/core/chat/feedback/getFeedbackRecordIds`     | 获取反馈记录 ID 列表            | `core/chat/feedback/index.ts`   |
+| POST   | `/core/chat/feedback/updateFeedbackReadStatus` | 更新反馈阅读状态                | `core/chat/feedback/index.ts`   |
+| POST   | `/core/chat/feedback/updateUserFeedback`       | 添加/更新用户反馈               | `core/chat/feedback/index.ts`   |
+| POST   | `/core/chat/file/presignChatFileGetUrl`        | 获取文件预览地址                | `core/chat/file/index.ts`       |
+| POST   | `/core/chat/file/presignChatFilePostUrl`       | 获取文件上传 URL                | `core/chat/file/index.ts`       |
+| DELETE | `/core/chat/helperBot/deleteRecord`            | 删除单组对话                    | `core/chat/helperBot/index.ts`  |
+| POST   | `/core/chat/helperBot/getFilePresign`          | 获取辅助助手文件上传签名        | `core/chat/helperBot/index.ts`  |
+| POST   | `/core/chat/helperBot/getFilePreviewUrl`       | 获取辅助助手文件预览链接        | `core/chat/helperBot/index.ts`  |
+| GET    | `/core/chat/helperBot/getRecords`              | 分页获取记录                    | `core/chat/helperBot/index.ts`  |
+| POST   | `/core/chat/history/batchDelete`               | 批量删除会话                    | `core/chat/history/index.ts`    |
+| DELETE | `/core/chat/history/clearHistories`            | 清空会话                        | `core/chat/history/index.ts`    |
+| DELETE | `/core/chat/history/delHistory`                | 删除单个会话                    | `core/chat/history/index.ts`    |
+| POST   | `/core/chat/history/getHistories`              | 获取会话列表                    | `core/chat/history/index.ts`    |
+| POST   | `/core/chat/history/getHistoryStatus`          | 批量获取会话状态（生成中/已读） | `core/chat/history/index.ts`    |
+| POST   | `/core/chat/history/markRead`                  | 标记会话已读                    | `core/chat/history/index.ts`    |
+| PUT    | `/core/chat/history/updateHistory`             | 修改会话                        | `core/chat/history/index.ts`    |
+| GET    | `/core/chat/init`                              | 获取会话框基本信息              | `core/chat/controler/index.ts`  |
+| GET    | `/core/chat/inputGuide/countTotal`             | 统计对话输入引导总数            | `core/chat/inputGuide/index.ts` |
+| POST   | `/core/chat/inputGuide/create`                 | 创建对话输入引导                | `core/chat/inputGuide/index.ts` |
+| DELETE | `/core/chat/inputGuide/delete`                 | 删除对话输入引导                | `core/chat/inputGuide/index.ts` |
+| DELETE | `/core/chat/inputGuide/deleteAll`              | 删除所有对话输入引导            | `core/chat/inputGuide/index.ts` |
+| POST   | `/core/chat/inputGuide/list`                   | 获取对话输入引导列表            | `core/chat/inputGuide/index.ts` |
+| POST   | `/core/chat/inputGuide/query`                  | 查询对话输入引导（公开接口）    | `core/chat/inputGuide/index.ts` |
+| PUT    | `/core/chat/inputGuide/update`                 | 更新对话输入引导                | `core/chat/inputGuide/index.ts` |
+| GET    | `/core/chat/outLink/init`                      | 初始化外链会话                  | `core/chat/outLink/index.ts`    |
+| GET    | `/core/chat/recentlyUsed`                      | 获取最近使用的应用              | `core/chat/index.ts`            |
+| DELETE | `/core/chat/record/delete`                     | 删除对话                        | `core/chat/record/index.ts`     |
+| POST   | `/core/chat/record/getCollectionQuote`         | 获取集合分页引用数据            | `core/chat/record/index.ts`     |
+| POST   | `/core/chat/record/getPaginationRecords`       | 分页获取对话                    | `core/chat/record/index.ts`     |
+| POST   | `/core/chat/record/getQuote`                   | 获取对话引用数据                | `core/chat/record/index.ts`     |
+| POST   | `/core/chat/record/getRecords_v2`              | 根据锚点获取对话                | `core/chat/record/index.ts`     |
+| GET    | `/core/chat/record/getResData`                 | 获取对话响应详细数据            | `core/chat/record/index.ts`     |
+| POST   | `/core/chat/record/getSpeech`                  | 获取语音合成                    | `core/chat/record/index.ts`     |
+| GET    | `/core/chat/resume`                            | 恢复流式响应                    | `core/ai/index.ts`              |
+
+</details>
+
+<details>
+<summary><strong>core/dataset</strong> · 60 个接口</summary>
+
+| 方法   | 路径                                                   | 说明                              | 契约文件                                |
+| ------ | ------------------------------------------------------ | --------------------------------- | --------------------------------------- |
+| POST   | `/core/dataset/apiDataset/getCatalog`                  | 获取第三方知识库目录              | `core/dataset/apiDataset/index.ts`      |
+| POST   | `/core/dataset/apiDataset/getPathNames`                | 获取第三方知识库节点路径          | `core/dataset/apiDataset/index.ts`      |
+| POST   | `/core/dataset/apiDataset/list`                        | 获取第三方知识库文件列表          | `core/dataset/apiDataset/index.ts`      |
+| GET    | `/core/dataset/apiDataset/listExistId`                 | 获取已导入的第三方文件 ID 列表    | `core/dataset/apiDataset/index.ts`      |
+| POST   | `/core/dataset/collection/create`                      | 创建空集合/目录                   | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/apiCollection`        | 通过 API 数据集创建集合（V1）     | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/apiCollectionV2`      | 通过 API 数据集批量创建集合（V2） | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/backup`               | 导入备份 CSV 创建集合             | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/fileId`               | 通过文件 ID 创建集合              | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/images`               | 上传图片集创建集合                | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/link`                 | 通过链接创建集合                  | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/localFile`            | 上传本地文件创建集合              | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/reTrainingCollection` | 重新训练集合                      | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/template`             | 导入模板 CSV 创建集合             | `core/dataset/collection/createPath.ts` |
+| POST   | `/core/dataset/collection/create/text`                 | 通过文本创建集合                  | `core/dataset/collection/createPath.ts` |
+| DELETE | `/core/dataset/collection/delete`                      | 删除集合                          | `core/dataset/collection/index.ts`      |
+| GET    | `/core/dataset/collection/detail`                      | 获取集合详情                      | `core/dataset/collection/index.ts`      |
+| POST   | `/core/dataset/collection/export`                      | 下载集合的所有数据块              | `core/dataset/collection/index.ts`      |
+| POST   | `/core/dataset/collection/listV2`                      | 获取集合列表（分页）              | `core/dataset/collection/index.ts`      |
+| GET    | `/core/dataset/collection/paths`                       | 获取集合面包屑路径                | `core/dataset/collection/index.ts`      |
+| POST   | `/core/dataset/collection/read`                        | 获取集合资源 URL                  | `core/dataset/collection/index.ts`      |
+| POST   | `/core/dataset/collection/scrollList`                  | 获取数据集集合列表（滚动分页）    | `core/dataset/collection/index.ts`      |
+| POST   | `/core/dataset/collection/sync`                        | 同步集合                          | `core/dataset/collection/index.ts`      |
+| GET    | `/core/dataset/collection/trainingDetail`              | 获取集合训练详情                  | `core/dataset/collection/index.ts`      |
+| POST   | `/core/dataset/collection/update`                      | 更新数据集集合信息                | `core/dataset/collection/index.ts`      |
+| POST   | `/core/dataset/create`                                 | 创建知识库                        | `core/dataset/index.ts`                 |
+| POST   | `/core/dataset/createWithFiles`                        | 创建知识库并上传文件              | `core/dataset/index.ts`                 |
+| DELETE | `/core/dataset/data/delete`                            | 删除数据                          | `core/dataset/data/index.ts`            |
+| GET    | `/core/dataset/data/detail`                            | 获取数据详情                      | `core/dataset/data/index.ts`            |
+| POST   | `/core/dataset/data/getQuoteData`                      | 获取引用数据                      | `core/dataset/data/index.ts`            |
+| POST   | `/core/dataset/data/index/create`                      | 新增数据索引                      | `core/dataset/data/index.ts`            |
+| POST   | `/core/dataset/data/index/delete`                      | 删除数据索引                      | `core/dataset/data/index.ts`            |
+| POST   | `/core/dataset/data/index/update`                      | 更新数据索引                      | `core/dataset/data/index.ts`            |
+| POST   | `/core/dataset/data/insertData`                        | 插入单条数据                      | `core/dataset/data/index.ts`            |
+| POST   | `/core/dataset/data/insertImages`                      | 插入图片                          | `core/dataset/data/index.ts`            |
+| POST   | `/core/dataset/data/pushData`                          | 推送数据到训练队列                | `core/dataset/data/index.ts`            |
+| PUT    | `/core/dataset/data/update`                            | 更新数据                          | `core/dataset/data/index.ts`            |
+| POST   | `/core/dataset/data/v2/list`                           | 获取数据列表                      | `core/dataset/data/index.ts`            |
+| DELETE | `/core/dataset/delete`                                 | 删除知识库                        | `core/dataset/index.ts`                 |
+| GET    | `/core/dataset/detail`                                 | 获取知识库详情                    | `core/dataset/index.ts`                 |
+| GET    | `/core/dataset/exportAll`                              | 导出知识库全部数据                | `core/dataset/index.ts`                 |
+| POST   | `/core/dataset/file/getPreviewChunks`                  | 预览文件分块                      | `core/dataset/file/index.ts`            |
+| POST   | `/core/dataset/file/getSearchTestImagePreviewUrls`     | 获取搜索测试图片预览 URL          | `core/dataset/file/index.ts`            |
+| POST   | `/core/dataset/file/presignDatasetFilePostUrl`         | 获取知识库文件上传预签名 URL      | `core/dataset/file/index.ts`            |
+| POST   | `/core/dataset/file/presignSearchTestImage`            | 获取搜索测试图片上传预签名 URL    | `core/dataset/file/index.ts`            |
+| POST   | `/core/dataset/folder/create`                          | 创建知识库文件夹                  | `core/dataset/index.ts`                 |
+| GET    | `/core/dataset/getPermission`                          | 获取知识库引用权限                | `core/dataset/index.ts`                 |
+| POST   | `/core/dataset/list`                                   | 获取知识库列表                    | `core/dataset/index.ts`                 |
+| GET    | `/core/dataset/paths`                                  | 获取知识库路径                    | `core/dataset/index.ts`                 |
+| PUT    | `/core/dataset/resumeInheritPermission`                | 恢复知识库继承权限                | `core/dataset/index.ts`                 |
+| POST   | `/core/dataset/searchTest`                             | 搜索测试                          | `core/dataset/index.ts`                 |
+| POST   | `/core/dataset/training/deleteTrainingData`            | 删除训练数据                      | `core/dataset/training/index.ts`        |
+| POST   | `/core/dataset/training/getDatasetTrainingError`       | 获取知识库训练错误列表            | `core/dataset/training/index.ts`        |
+| GET    | `/core/dataset/training/getDatasetTrainingQueue`       | 获取训练队列状态                  | `core/dataset/training/index.ts`        |
+| POST   | `/core/dataset/training/getTrainingDataDetail`         | 获取训练数据详情                  | `core/dataset/training/index.ts`        |
+| POST   | `/core/dataset/training/getTrainingError`              | 获取集合训练错误列表              | `core/dataset/training/index.ts`        |
+| GET    | `/core/dataset/training/hasDatasetTrainingError`       | 检查知识库是否存在训练错误        | `core/dataset/training/index.ts`        |
+| POST   | `/core/dataset/training/rebuildEmbedding`              | 重建数据集向量索引                | `core/dataset/training/index.ts`        |
+| PUT    | `/core/dataset/training/updateTrainingData`            | 更新训练数据或重试训练异常        | `core/dataset/training/index.ts`        |
+| PUT    | `/core/dataset/update`                                 | 更新知识库                        | `core/dataset/index.ts`                 |
+
+</details>
+
+<details>
+<summary><strong>core/doc</strong> · 13 个接口</summary>
+
+| 方法   | 路径                            | 说明                   | 契约文件            |
+| ------ | ------------------------------- | ---------------------- | ------------------- |
+| POST   | `/core/doc/annotation/create`   | 发起自动标注           | `core/doc/index.ts` |
+| GET    | `/core/doc/annotation/progress` | 查询标注进度详情       | `core/doc/index.ts` |
+| GET    | `/core/doc/annotation/status`   | 查询标注状态           | `core/doc/index.ts` |
+| GET    | `/core/doc/annotation/tasks`    | 标注任务列表           | `core/doc/index.ts` |
+| POST   | `/core/doc/file/confirm`        | 上传确认               | `core/doc/index.ts` |
+| POST   | `/core/doc/file/delete`         | 删除文件（批量，级联） | `core/doc/index.ts` |
+| GET    | `/core/doc/file/list`           | 获取文档文件列表       | `core/doc/index.ts` |
+| POST   | `/core/doc/file/presign`        | 预签名上传 URL         | `core/doc/index.ts` |
+| GET    | `/core/doc/file/read`           | 获取文件读取地址       | `core/doc/index.ts` |
+| POST   | `/core/doc/folder/create`       | 新建子文件夹           | `core/doc/index.ts` |
+| DELETE | `/core/doc/folder/delete`       | 删除文件夹（级联）     | `core/doc/index.ts` |
+| GET    | `/core/doc/folder/tree`         | 获取文档文件夹树       | `core/doc/index.ts` |
+| PUT    | `/core/doc/folder/update`       | 重命名子文件夹         | `core/doc/index.ts` |
+
+</details>
+
+<details>
+<summary><strong>core/plugin</strong> · 22 个接口</summary>
+
+| 方法   | 路径                                           | 说明                     | 契约文件                              |
+| ------ | ---------------------------------------------- | ------------------------ | ------------------------------------- |
+| POST   | `/core/plugin/admin/installWithUrl`            | 从 URL 安装插件          | `core/plugin/admin/index.ts`          |
+| POST   | `/core/plugin/admin/pkg/upload`                | 批量上传系统插件包       | `core/plugin/admin/index.ts`          |
+| POST   | `/core/plugin/admin/tool/app/create`           | 将系统应用设置成系统工具 | `core/plugin/admin/tool/index.ts`     |
+| POST   | `/core/plugin/admin/tool/app/systemApps`       | 获取所有系统工具类型应用 | `core/plugin/admin/tool/index.ts`     |
+| PUT    | `/core/plugin/admin/tool/app/update`           | 更新工作流工具           | `core/plugin/admin/tool/index.ts`     |
+| DELETE | `/core/plugin/admin/tool/delete`               | 删除系统工具             | `core/plugin/admin/tool/index.ts`     |
+| GET    | `/core/plugin/admin/tool/detail`               | 获取系统工具详情         | `core/plugin/admin/tool/index.ts`     |
+| GET    | `/core/plugin/admin/tool/list`                 | 获取系统工具列表         | `core/plugin/admin/tool/index.ts`     |
+| GET    | `/core/plugin/admin/tool/runtimeConfig/detail` | 获取工具运行时配置       | `core/plugin/admin/tool/index.ts`     |
+| POST   | `/core/plugin/admin/tool/runtimeConfig/reset`  | 重置工具运行时配置       | `core/plugin/admin/tool/index.ts`     |
+| PUT    | `/core/plugin/admin/tool/runtimeConfig/update` | 更新工具运行时配置       | `core/plugin/admin/tool/index.ts`     |
+| PUT    | `/core/plugin/admin/tool/update`               | 更新系统工具             | `core/plugin/admin/tool/index.ts`     |
+| PUT    | `/core/plugin/admin/tool/updateOrder`          | 更新系统工具顺序         | `core/plugin/admin/tool/index.ts`     |
+| GET    | `/core/plugin/admin/tool/versions`             | 获取系统工具版本列表     | `core/plugin/admin/tool/index.ts`     |
+| GET    | `/core/plugin/team/tool/detail`                | 获取工具卡片详情         | `core/plugin/team/index.ts`           |
+| GET    | `/core/plugin/team/tool/list`                  | 获取团队插件列表         | `core/plugin/team/index.ts`           |
+| GET    | `/core/plugin/team/tool/versions`              | 获取团队工具版本列表     | `core/plugin/team/index.ts`           |
+| POST   | `/core/plugin/toolTag/config/create`           | 创建工具标签             | `core/plugin/admin/tool/tag/index.ts` |
+| DELETE | `/core/plugin/toolTag/config/delete`           | 删除工具标签             | `core/plugin/admin/tool/tag/index.ts` |
+| PUT    | `/core/plugin/toolTag/config/update`           | 更新工具标签             | `core/plugin/admin/tool/tag/index.ts` |
+| PUT    | `/core/plugin/toolTag/config/updateOrder`      | 更新工具标签顺序         | `core/plugin/admin/tool/tag/index.ts` |
+| GET    | `/core/plugin/toolTag/list`                    | 获取工具标签列表         | `core/plugin/toolTag/index.ts`        |
+
+</details>
+
+<details>
+<summary><strong>marketplace</strong> · 6 个接口</summary>
+
+| 方法 | 路径                                | 说明                      | 契约文件                           |
+| ---- | ----------------------------------- | ------------------------- | ---------------------------------- |
+| POST | `/marketplace/api/admin/pkg/delete` | 删除 marketplace 插件 pkg | `core/plugin/marketplace/index.ts` |
+| POST | `/marketplace/api/admin/pkg/upload` | 上传 marketplace 插件 pkg | `core/plugin/marketplace/index.ts` |
+| GET  | `/marketplace/api/tool/detail`      | 获取单个工具详情          | `core/plugin/marketplace/index.ts` |
+| GET  | `/marketplace/api/tool/list`        | 获取工具列表              | `core/plugin/marketplace/index.ts` |
+| GET  | `/marketplace/api/tool/tags`        | 获取工具标签              | `core/plugin/marketplace/index.ts` |
+| GET  | `/marketplace/api/tool/versions`    | 获取工具版本列表          | `core/plugin/marketplace/index.ts` |
+
+</details>
+
+<details>
+<summary><strong>modelMonitor</strong> · 3 个接口</summary>
+
+| 方法 | 路径                       | 说明                     | 契约文件           |
+| ---- | -------------------------- | ------------------------ | ------------------ |
+| GET  | `/modelMonitor/dashboard`  | 获取模型调用看板聚合数据 | `core/ai/index.ts` |
+| GET  | `/modelMonitor/log/search` | 搜索模型调用日志         | `core/ai/index.ts` |
+| GET  | `/modelMonitor/log/{id}`   | 获取模型调用日志详情     | `core/ai/index.ts` |
+
+</details>
+
+<details>
+<summary><strong>plugin</strong> · 6 个接口</summary>
+
+| 方法 | 路径                                            | 说明                             | 契约文件                     |
+| ---- | ----------------------------------------------- | -------------------------------- | ---------------------------- |
+| GET  | `/plugin/debug-channel`                         | 获取插件调试通道状态             | `core/plugin/debug/index.ts` |
+| GET  | `/plugin/debug-channel/connection-key:exchange` | 通过连接链接兑换插件调试连接信息 | `core/plugin/debug/index.ts` |
+| POST | `/plugin/debug-channel/connection-key:exchange` | 兑换插件调试连接信息             | `core/plugin/debug/index.ts` |
+| POST | `/plugin/debug-channel/enable`                  | 开启插件调试通道                 | `core/plugin/debug/index.ts` |
+| POST | `/plugin/debug-channel/key:refresh`             | 刷新插件调试连接密钥             | `core/plugin/debug/index.ts` |
+| POST | `/plugin/debug-channel/revoke`                  | 关闭插件调试通道                 | `core/plugin/debug/index.ts` |
+
+</details>
+
+<details>
+<summary><strong>proApi</strong> · 25 个接口</summary>
+
+| 方法   | 路径                                              | 说明                 | 契约文件                              |
+| ------ | ------------------------------------------------- | -------------------- | ------------------------------------- |
+| GET    | `/proApi/core/app/collaborator/list`              | 获取应用协作者列表   | `support/permission/index.ts`         |
+| POST   | `/proApi/core/app/collaborator/update`            | 更新应用协作者       | `support/permission/index.ts`         |
+| POST   | `/proApi/core/app/logs/getChartData`              | 获取应用图表数据     | `core/app/log/index.ts`               |
+| GET    | `/proApi/core/app/logs/getTotalData`              | 获取应用总体数据统计 | `core/app/log/index.ts`               |
+| POST   | `/proApi/core/chat/helperBot/completions`         | 辅助生成统一对话接口 | `core/chat/helperBot/index.ts`        |
+| GET    | `/proApi/core/chat/setting/detail`                | 获取门户页设置       | `core/chat/setting/index.ts`          |
+| DELETE | `/proApi/core/chat/setting/favourite/delete`      | 删除精选应用         | `core/chat/favourite/index.ts`        |
+| GET    | `/proApi/core/chat/setting/favourite/list`        | 获取精选应用列表     | `core/chat/favourite/index.ts`        |
+| PUT    | `/proApi/core/chat/setting/favourite/order`       | 更新精选应用排序     | `core/chat/favourite/index.ts`        |
+| PUT    | `/proApi/core/chat/setting/favourite/tags`        | 更新精选应用标签     | `core/chat/favourite/index.ts`        |
+| POST   | `/proApi/core/chat/setting/favourite/update`      | 更新精选应用         | `core/chat/favourite/index.ts`        |
+| POST   | `/proApi/core/chat/setting/update`                | 更新门户页设置       | `core/chat/setting/index.ts`          |
+| POST   | `/proApi/support/customDomain/active`             | 激活自定义域名       | `support/customDomain/index.ts`       |
+| POST   | `/proApi/support/customDomain/checkDNSResolve`    | 检查 DNS 解析        | `support/customDomain/index.ts`       |
+| POST   | `/proApi/support/customDomain/create`             | 创建自定义域名       | `support/customDomain/index.ts`       |
+| DELETE | `/proApi/support/customDomain/delete`             | 删除自定义域名       | `support/customDomain/index.ts`       |
+| GET    | `/proApi/support/customDomain/list`               | 获取自定义域名列表   | `support/customDomain/index.ts`       |
+| POST   | `/proApi/support/customDomain/updateVerifyFile`   | 更新域名验证文件     | `support/customDomain/index.ts`       |
+| POST   | `/proApi/support/user/account/login/fastLogin`    | 快捷登录             | `support/user/account/login/index.ts` |
+| POST   | `/proApi/support/user/account/login/oauth`        | OAuth 登录           | `support/user/account/login/index.ts` |
+| GET    | `/proApi/support/user/account/login/wx/getQR`     | 获取微信登录二维码   | `support/user/account/login/index.ts` |
+| POST   | `/proApi/support/user/account/login/wx/getResult` | 获取微信登录结果     | `support/user/account/login/index.ts` |
+| GET    | `/proApi/support/user/inform/getActivityAd`       | 获取活动广告         | `support/user/inform/index.ts`        |
+| GET    | `/proApi/support/user/inform/getOperationalAd`    | 获取运营广告         | `support/user/inform/index.ts`        |
+| GET    | `/proApi/support/user/inform/getSystemMsgModal`   | 获取系统弹窗内容     | `support/user/inform/index.ts`        |
+
+</details>
+
+<details>
+<summary><strong>support</strong> · 35 个接口</summary>
+
+| 方法   | 路径                                           | 说明                    | 契约文件                                      |
+| ------ | ---------------------------------------------- | ----------------------- | --------------------------------------------- |
+| POST   | `/support/mcp/create`                          | 创建 MCP Server         | `support/mcpServer/index.ts`                  |
+| DELETE | `/support/mcp/delete`                          | 删除 MCP Server         | `support/mcpServer/index.ts`                  |
+| GET    | `/support/mcp/list`                            | 获取 MCP Server 列表    | `support/mcpServer/index.ts`                  |
+| PUT    | `/support/mcp/update`                          | 更新 MCP Server         | `support/mcpServer/index.ts`                  |
+| POST   | `/support/openapi/copy`                        | 复制 API Key            | `support/openapi/index.ts`                    |
+| POST   | `/support/openapi/create`                      | 创建 API Key            | `support/openapi/index.ts`                    |
+| DELETE | `/support/openapi/delete`                      | 删除 API Key            | `support/openapi/index.ts`                    |
+| GET    | `/support/openapi/health`                      | 检查 API Key 是否健康   | `support/openapi/index.ts`                    |
+| GET    | `/support/openapi/list`                        | 获取 API Key 列表       | `support/openapi/index.ts`                    |
+| PUT    | `/support/openapi/update`                      | 更新 API Key            | `support/openapi/index.ts`                    |
+| POST   | `/support/outLink/create`                      | 创建发布渠道            | `support/outLink/index.ts`                    |
+| DELETE | `/support/outLink/delete`                      | 删除发布渠道            | `support/outLink/index.ts`                    |
+| GET    | `/support/outLink/list`                        | 获取应用的发布渠道列表  | `support/outLink/index.ts`                    |
+| GET    | `/support/outLink/playground/config`           | 获取门户配置            | `core/app/publishChannel/playground/index.ts` |
+| PUT    | `/support/outLink/playground/update`           | 更新门户配置            | `core/app/publishChannel/playground/index.ts` |
+| PUT    | `/support/outLink/update`                      | 更新发布渠道            | `support/outLink/index.ts`                    |
+| GET    | `/support/user/account/checkPswExpired`        | 检查密码是否过期        | `support/user/account/password/index.ts`      |
+| POST   | `/support/user/account/loginByPassword`        | 用户密码登录            | `support/user/account/login/index.ts`         |
+| GET    | `/support/user/account/loginout`               | 退出登录                | `support/user/account/login/index.ts`         |
+| POST   | `/support/user/account/password/updateByCode`  | 通过验证码找回/修改密码 | `support/user/account/password/index.ts`      |
+| GET    | `/support/user/account/preLogin`               | 预登录获取验证码        | `support/user/account/login/index.ts`         |
+| POST   | `/support/user/account/register/emailAndPhone` | 邮箱/手机号注册         | `support/user/account/register/index.ts`      |
+| POST   | `/support/user/account/resetExpiredPsw`        | 重置过期密码            | `support/user/account/password/index.ts`      |
+| GET    | `/support/user/account/tokenLogin`             | Token 登录              | `support/user/account/login/index.ts`         |
+| POST   | `/support/user/account/updatePasswordByOld`    | 通过旧密码修改密码      | `support/user/account/password/index.ts`      |
+| GET    | `/support/user/inform/getActivityAd`           | 获取活动广告            | `admin/support/user/inform/index.ts`          |
+| GET    | `/support/user/inform/getOperationalAd`        | 获取运营广告            | `admin/support/user/inform/index.ts`          |
+| GET    | `/support/user/inform/getSystemMsgModal`       | 获取系统弹窗内容        | `admin/support/user/inform/index.ts`          |
+| POST   | `/support/wallet/bill/cancel`                  | 取消订单                | `support/wallet/bill/index.ts`                |
+| POST   | `/support/wallet/bill/create`                  | 创建订单                | `support/wallet/bill/index.ts`                |
+| GET    | `/support/wallet/bill/detail`                  | 获取订单详情            | `support/wallet/bill/index.ts`                |
+| POST   | `/support/wallet/bill/list`                    | 获取订单列表            | `support/wallet/bill/index.ts`                |
+| GET    | `/support/wallet/bill/pay/checkPayResult`      | 检查支付结果            | `support/wallet/bill/index.ts`                |
+| POST   | `/support/wallet/bill/pay/updatePayment`       | 更新支付方式            | `support/wallet/bill/index.ts`                |
+| GET    | `/support/wallet/discountCoupon/list`          | 获取优惠券列表          | `support/wallet/discountCoupon/index.ts`      |
+
+</details>
+
+<details>
+<summary><strong>v1</strong> · 2 个接口</summary>
+
+| 方法 | 路径                       | 说明        | 契约文件                        |
+| ---- | -------------------------- | ----------- | ------------------------------- |
+| POST | `/v1/audio/transcriptions` | 语音转文字  | `core/chat/record/index.ts`     |
+| POST | `/v1/chat/completions`     | 发起会话 v1 | `core/chat/completion/index.ts` |
+
+</details>
+
+<details>
+<summary><strong>v2</strong> · 2 个接口</summary>
+
+| 方法 | 路径                   | 说明        | 契约文件                        |
+| ---- | ---------------------- | ----------- | ------------------------------- |
+| POST | `/v2/chat/completions` | 发起对话 v2 | `core/chat/completion/index.ts` |
+| POST | `/v2/chat/stop`        | 停止会话    | `core/chat/controler/index.ts`  |
+
+</details>

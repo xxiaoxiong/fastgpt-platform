@@ -1,0 +1,15 @@
+{
+  "title": "知识库",
+  "root": false,
+  "pages": [
+    "rag",
+    "dataset_engine",
+    "collection_tags",
+    "websync",
+    "annotation",
+    "importEnhancements",
+    "graphrag",
+    "third-party",
+    "faq"
+  ]
+}

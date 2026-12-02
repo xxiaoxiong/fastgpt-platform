@@ -1,0 +1,103 @@
+---
+title: Configuration Panel
+description: Configure AI, runtime target, skills, tools, knowledge bases, and file uploads for Chat Agent V2.
+---
+
+The Configuration Panel configures the Agent's instructions, runtime environment, skills, and tools. It is split into an upper and lower section:
+
+![Configuration panel top](/imgs/agentv2-settings-top.png)
+
+![Configuration panel bottom](/imgs/agentv2-settings-bottom.png)
+
+---
+
+## AI Configuration
+
+### AI Model
+
+Select the chat model used by the Agent. Context length, tool-calling, multimodal, and reasoning capabilities are declared by the administrator under **Account - Models - Model Configuration**. For shared app-side parameters such as temperature, max tokens, and reasoning effort, see [AI Settings](../general/ai_settings).
+
+### Prompt
+
+The prompt defines the Agent's persona, goals, and rules. The editor supports rich text and `@` mentions for skills, tools, and other context. For example, `@VM` in the prompt automatically enables the VM switch below.
+
+|                                                       |                                                              |
+| :---------------------------------------------------: | :----------------------------------------------------------: |
+| ![Prompt @ binding](/imgs/agent_prompt_editor_at.png) | ![Rich prompt editor](/imgs/agent_prompt_editor_mention.png) |
+
+---
+
+## Runtime Target (VM / Local Directory)
+
+The **Runtime Target** setting selects where the Agent runs. When local sandbox is enabled by the deployment, you can choose **FastGPT VM** or **Local Directory**; otherwise only the cloud VM is available.
+
+### FastGPT VM
+
+When enabled, each chat session gets an isolated Linux sandbox that can execute commands, run code, read/write files, and run a startup script. Selecting a skill also enables the runtime (VM or local directory) automatically.
+
+![VM configuration](/imgs/agentv2-sandbox-cloud.png)
+
+- **Startup script (sh)**: runs after VM files and skill packages are injected, before the Agent starts. It runs once by default and re-runs when its content changes.
+- See [VM](./vm) for runtime design, file injection, and execution limits.
+
+### Local Directory
+
+With **Local Directory**, FastGPT does not start a VM. The Agent reads and writes only the directory paired on the user's Windows computer:
+
+![Local directory configuration](/imgs/agentv2-sandbox-local.png)
+
+- Pair a device in **Account Settings → Local Sandbox**, then select the device and directory.
+- By default, only read/write operations inside the authorized directory are allowed; no commands or code execution.
+- A read-only directory disables write, edit, and shell.
+- **Allow Command Execution** is available only when the device directory enables Shell and is not read-only. Commands run as the current Windows user, **not inside a directory-level security sandbox**, and may access files and network resources available to that user.
+- Local directories support skills: associated platform skills are deployed to the authorized directory before each run and merged with skills stored there. Skill entrypoints and startup scripts are not supported. Sessions share the selected directory, and restarting a chat does not clear its files.
+
+---
+
+## Associated Skills
+
+Skills are published packages. They require an Agent runtime:
+
+- Selecting a skill automatically enables the runtime (FastGPT VM or local directory); you cannot disable the runtime while skills are associated.
+- With the **FastGPT VM** target, skill packages are deployed when the sandbox starts; skill entrypoints run after the app startup script.
+- With the **local directory** target, platform skills are deployed to `.fastgpt/skills/versions` in the authorized directory before each run and merged with skills under `.fastgpt/skills-source`. Skill entrypoints do not run, and a read-only directory cannot receive platform skills.
+- If the system does not configure a runtime or the current plan does not support it, the skill entry is marked unavailable.
+
+For local deployment rules, name conflicts, and version cleanup, see [Local Sandbox](/guide/workspace/localSandbox).
+
+To write and package custom skills, see [Development & Debugging](../skill/development).
+
+---
+
+## Tools
+
+Bind capabilities the Agent can call:
+
+- Built-in system tools (web search, web reading, etc.);
+- Custom tools created by you or your team (HTTP, MCP, etc.);
+- Published apps used as sub-apps/tools.
+
+The model calls these tools when needed. Tool execution details appear in the debug preview.
+
+---
+
+## Knowledge Base
+
+Associate enterprise documents and configure retrieval:
+
+- Click **Select** to add knowledge bases; click **Parameters** to adjust search mode, quote limit, minimum similarity, and query optimization.
+- In commercial editions, **User Authorization** filters knowledge bases by the end user's permissions when the app is published. When disabled, retrieval uses the configured knowledge bases directly.
+
+Retrieved results are provided to the model as citation context. For citation templates and multimodal images, see [AI Settings](../general/ai_settings) and [File Upload and Document Parsing](../general/fileInput).
+
+---
+
+## File Upload
+
+**File Upload** controls whether end users can upload files and which types are allowed:
+
+- Documents are parsed into text and provided as context;
+- Images, audio, and video are adapted automatically based on the model's multimodal capabilities;
+- File count, document/image/audio/video types, custom extensions, and enhanced PDF parsing are described in [File Upload and Document Parsing](../general/fileInput).
+
+---

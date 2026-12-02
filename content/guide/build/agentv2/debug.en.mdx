@@ -1,0 +1,77 @@
+---
+title: Assisted Generation and Debugging
+description: Chat Agent V2 assisted generation, chat preview, runtime details, and sandbox debugging.
+---
+
+## Assisted Generation
+
+**Assisted Generation** is an AI helper for Agent V2 and is available only in **commercial editions**. In non-commercial deployments, clicking the tab shows the commercial-edition prompt:
+
+![Commercial edition only](/imgs/agentv2-helper-pro.png)
+
+### 1. Analysis and Generation
+
+The helper reads the current model, prompt, knowledge bases, tools, skills, file-upload setting, and VM setting. Describe your goal in natural language, for example:
+
+> I want an assistant that analyzes uploaded Excel sales data and generates charts.
+
+The helper then:
+
+- Generates or refines a structured System Prompt with constraints and execution rules;
+- Recommends suitable tools from the currently available tools;
+- Suggests knowledge bases, skills, and VM capabilities;
+- Returns a structured configuration that the frontend applies automatically.
+
+### 2. Automatic Apply
+
+The frontend receives the `topAgentConfig` event and writes back:
+
+- System prompt;
+- Tool list and associated skills;
+- Associated knowledge bases;
+- VM switch;
+- File-upload switch.
+
+Model selection and model parameters are not applied automatically. No manual "Apply" click is required.
+
+---
+
+## Chat Preview
+
+**Chat Preview** provides a real-time conversational test environment before publishing.
+
+![Chat preview](/imgs/agentv2-chat-debug.png)
+
+### 1. General Debugging
+
+The following actions are available with either the cloud VM or a local directory:
+
+- **Restart**: clears the current session and starts a new test. The cloud VM is recreated on the next turn; a local directory is not cleared.
+- **Copy**: copies the current AI response.
+- **Read Aloud**: plays the response when speech playback is enabled and the browser supports audio.
+- **Mark**: saves the question/answer to a selected knowledge base for later prompt or knowledge tuning.
+- **Retry**: regenerates the last response.
+- **Runtime Details**: expands the decision tree with model requests, plan updates, tool calls, child nodes, Request ID, model, points, and timing.
+- **Response Duration**: shows the total time from sending the request to completion.
+- **File Manager**: with a VM or local directory enabled, file entries appear at the top of the preview and below chat bubbles for browsing, editing, uploading, and downloading files.
+
+### 2. Plan Card
+
+When the Agent plans a complex task, the chat streams a plan card. Step colors indicate status:
+
+- Pending
+- In progress
+- Done
+- Blocked
+- Skipped
+
+Blocked steps show the reason, which helps you adjust the System Prompt, tools, or runtime environment.
+
+![Plan card](/imgs/agent_plan_card.png)
+
+### 3. VM / Local Directory Debugging
+
+- **Cloud VM**: supports command execution, code execution, self-correction, file injection, and startup-status streaming. See [VM](./vm#runtime-debugging).
+- **Local directory**: mainly reads and writes the authorized Windows directory. It has no VM, but it does support skills: platform skills are deployed to the authorized directory and local skills live under `.fastgpt/skills-source`; startup scripts and skill entrypoints do not run. If **Allow Command Execution** is enabled, PowerShell runs with the current Windows user's permissions and is not a directory-level security sandbox.
+
+---

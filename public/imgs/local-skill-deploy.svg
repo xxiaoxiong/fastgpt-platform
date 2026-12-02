@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="平台 Skill 下发到本机受管目录的流程示意图">
+  <defs>
+    <style>
+      text { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .title { fill: #151817; font-size: 22px; font-weight: 650; }
+      .label { fill: #151817; font-size: 17px; font-weight: 600; }
+      .body { fill: #6d746f; font-size: 13.5px; }
+      .note { fill: #8a918c; font-size: 13px; }
+      .mono { fill: #4c534e; font-size: 12.5px; font-family: "Cascadia Mono", Consolas, monospace; }
+      .green { fill: #3b9b63; }
+      .box { fill: #ffffff; stroke: #e6e9e6; stroke-width: 1.2; }
+      .lane { fill: #fbfcfb; stroke: #eef0ee; stroke-width: 1.2; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b9c0bb" />
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="519" rx="16" fill="#ffffff" stroke="#eceeec" />
+
+  <text x="40" y="44" class="title">平台 Skill 下发到本机目录</text>
+  <text x="40" y="68" class="note">运行前自动完成，设备无需访问对象存储；需要 local-agent 0.4.1 及以上</text>
+
+  <rect x="40" y="88" width="1120" height="196" rx="14" class="lane" />
+
+  <rect x="64" y="116" width="240" height="144" rx="10" class="box" />
+  <text x="82" y="144" class="label">1. 应用选择技能</text>
+  <text x="82" y="172" class="body">只下发当前用户有读权限、</text>
+  <text x="82" y="194" class="body">且已有已发布版本的技能</text>
+  <text x="82" y="228" class="mono">currentVersionId</text>
+
+  <rect x="344" y="116" width="240" height="144" rx="10" class="box" />
+  <text x="362" y="144" class="label">2. 下载并校验</text>
+  <text x="362" y="172" class="body">服务端下载 ZIP 并解压</text>
+  <text x="362" y="194" class="body">路径、保留名、ADS、大小</text>
+  <text x="362" y="228" class="mono">≤500 文件 / ≤8MB</text>
+
+  <rect x="624" y="116" width="240" height="144" rx="10" class="box" />
+  <text x="642" y="144" class="label">3. 写入受管目录</text>
+  <text x="642" y="172" class="body">文件 RPC 先写临时目录</text>
+  <text x="642" y="194" class="body">再原子移动到版本目录</text>
+  <text x="642" y="228" class="mono">versions/&lt;versionId&gt;</text>
+
+  <rect x="904" y="116" width="232" height="144" rx="10" class="box" />
+  <text x="922" y="144" class="label">4. 设备扫描</text>
+  <text x="922" y="172" class="body">skill.list 合并目录技能</text>
+  <text x="922" y="194" class="body">与本轮平台版本</text>
+  <text x="922" y="228" class="mono">sourceKind / versionId</text>
+
+  <path d="M304 188 H336" stroke="#b9c0bb" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M584 188 H616" stroke="#b9c0bb" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M864 188 H896" stroke="#b9c0bb" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+
+  <rect x="40" y="304" width="360" height="132" rx="12" class="lane" />
+  <text x="64" y="332" class="label">目录结构</text>
+  <text x="64" y="362" class="mono">&lt;授权目录&gt;/.fastgpt/skills-source/&lt;name&gt;</text>
+  <text x="64" y="388" class="mono">&lt;授权目录&gt;/.fastgpt/skills/versions/&lt;versionId&gt;</text>
+  <text x="64" y="416" class="note">本地技能需 SKILL.md；平台版本由服务端写入</text>
+
+  <rect x="420" y="304" width="360" height="132" rx="12" class="lane" />
+  <text x="444" y="332" class="label">运行前检查</text>
+  <text x="444" y="360" class="body">同名冲突直接报错，不会任选其一</text>
+  <text x="444" y="384" class="body">只读目录拒绝下发平台技能</text>
+  <text x="444" y="408" class="body">未发现有效 SKILL.md 时报错</text>
+
+  <rect x="800" y="304" width="360" height="132" rx="12" class="lane" />
+  <text x="824" y="332" class="label">本机不支持</text>
+  <text x="824" y="360" class="body">动态技能、技能入口脚本、内置技能注入</text>
+  <text x="824" y="384" class="body">平台技能的在线编辑与调试</text>
+  <text x="824" y="408" class="body">技能脚本的 OS 级隔离</text>
+
+  <text x="40" y="480" class="note">技能中的脚本不会自动执行；如需执行，必须同时开启本机命令执行，并由模型显式调用。</text>
+  <text x="40" y="502" class="note">旧版本目录不会自动清理，确认没有会话使用后可手动删除。</text>
+</svg>

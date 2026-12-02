@@ -1,0 +1,10 @@
+{
+  "title": "Admin Console",
+  "root": false,
+  "pages": [
+    "sso",
+    "teamMode",
+    "audit-log",
+    "model-log"
+  ]
+}

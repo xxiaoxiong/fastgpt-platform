@@ -1,0 +1,151 @@
+---
+title: Runtime and Virtual Machine
+description: Understand the Agent V2 cloud VM, local directory runtime, design, and debugging workflow.
+---
+
+import { Alert } from '@/components/docs/Alert';
+
+![Runtime environment](/imgs/agent_vm_intro.png)
+
+In FastGPT Agent V2, an Agent can use one of two runtime targets:
+
+- **FastGPT VM**: an isolated Linux sandbox per chat session with real computation, code execution, and file I/O.
+- **Local Directory**: reads and writes a paired directory on the user's Windows computer. It does not start a VM and cannot execute code unless Shell is enabled.
+
+Whether the local directory is available depends on the deployment.
+
+---
+
+## FastGPT VM
+
+Open **Runtime Target**, select **FastGPT VM**, and enable the VM:
+
+![Enable VM](/imgs/agentv2-sandbox-cloud.png)
+
+Each session gets an isolated sandbox. The Agent can:
+
+- **Execute code**: run Python, Node.js, Shell, and other commands.
+- **Read/write the working directory**: process uploaded CSV/Excel files, generate charts, and manage files.
+- **Configure a startup script**: run Shell commands after the VM starts and before the Agent begins.
+- **Associate skills**: deploy skill packages and run their entrypoints after the startup script.
+
+The sandbox working directory depends on the deployment provider, for example `/workspace` or `/home/devbox/workspace`; the startup script runs in that directory by default.
+
+---
+
+## Local Directory
+
+With **Local Directory**, no Linux container is created. The Agent's file operations map to a paired directory on the user's computer:
+
+![Local directory](/imgs/agentv2-sandbox-local.png)
+
+Before use:
+
+1. Pair the device in **Account Settings → Local Sandbox**;
+2. Select the device and directory in Runtime Target;
+3. If the directory allows it, choose whether to enable **Allow Command Execution**.
+
+Capabilities and limits:
+
+- By default, only authorized-directory read/write is allowed: list, read, write, edit, find by glob, and grep.
+- A read-only directory disables write, edit, and shell.
+- Skills are supported: associated platform skills are deployed to `.fastgpt/skills/versions` in the authorized directory before each run and merged with local skills under `.fastgpt/skills-source`; a read-only directory cannot receive platform skills.
+- There is no VM, image, startup script, or skill entrypoint.
+- Sessions share the selected directory; there is no per-session isolation. Restarting a chat does not clear the directory.
+- With **Allow Command Execution**, PowerShell runs with the current Windows user's permissions. It can access files and network resources available to that user. **It is not a directory-level security sandbox**; use it only with trusted directories and devices.
+- Commands may be rejected by device policy, require local GUI approval, time out, or fail when the device is offline.
+
+---
+
+## VM Design
+
+The cloud VM is designed for concurrency and multi-tenancy:
+
+### 1. Session Isolation and Lifecycle
+
+- The VM is bound to a chat session; different sessions use different sandbox instances.
+- A heartbeat keeps active instances alive. Idle instances are reclaimed after the deployment-configured timeout.
+- Local directories are the exception: they share the selected directory and have no session isolation.
+
+### 2. Persistence
+
+Within a cloud session, the VM persists across turns. Previously installed dependencies, written files, and environment variables remain available.
+
+### 3. Security
+
+- Cloud sandboxes apply CPU, memory, disk, and network policies to prevent resource exhaustion and internal-network access.
+- Startup scripts are Base64-encoded and decoded inside the sandbox to reduce Shell injection risks.
+- Local directories rely on user authorization and device-side policy; they are not equivalent to cloud isolation.
+
+### 4. Rebuild
+
+A cloud VM is recreated after a chat restart or session rebuild. A local directory is not rebuilt or cleared.
+
+---
+
+## Runtime Debugging
+
+With a VM or local directory enabled, Chat Preview provides the corresponding file and environment tools.
+
+### File Manager
+
+File entries appear at the top of the preview and below file-related chat bubbles. They open a manager for browsing, editing, uploading, and downloading files:
+
+![VM file manager](/imgs/agentv2-vm-file-manager.png)
+
+Both the cloud VM and a local directory expose this entry; for a local directory it shows the authorized directory.
+
+### Automatic File Injection
+
+Files uploaded in the debug input are written into the runtime's `user_files/` directory before execution, so the Agent can read them as local paths.
+
+### Code Execution and Self-Correction
+
+The cloud VM is a real execution environment. If code fails because of a missing dependency or syntax error, the error is fed back to the model, which can self-correct and re-run.
+
+A local directory can execute commands only when the directory allows Shell and command execution is enabled; otherwise it only supports file read/write.
+
+### Startup Status and Rebuild
+
+- The cloud VM streams provisioning and startup status above the chat bubble.
+- Restarting the chat recreates the cloud VM on the next turn; a local directory is neither recreated nor cleared.
+
+---
+
+## VM Lifecycle (Cloud)
+
+With a cloud VM enabled, configure a **Startup Script (sh)** in VM Configuration. It runs after VM files and skill packages are injected and before the Agent workflow starts.
+
+### Execution Order
+
+1. **Application startup script**: the Shell script in the configuration panel, executed in the sandbox working directory.
+2. **Skill entrypoints**: `entrypoint.sh` and other initialization scripts from associated skill packages, executed after the app startup script in each skill's deployment directory.
+
+<Alert icon="💡" context="warning">**Atomic skill deployment**: skill packages are extracted into a temporary directory (such as `.tmp-<versionId>-<random>`) and atomically renamed to the final version directory only after successful extraction.</Alert>
+
+![Startup script editor](/imgs/agentv2-startup-script.png)
+
+#### Lifecycle Flowchart
+
+![Lifecycle flowchart](/imgs/sandbox_lifecycle_flow_en.jpg)
+
+### State Deduplication
+
+The sandbox keeps a runtime state file under its HOME:
+
+```
+~/.fastgpt/runtime/state.json
+```
+
+- **Application startup script**: the script text is hashed with SHA-256 and compared with the state file. Unchanged scripts are skipped; changed scripts or a rebuilt sandbox run again.
+- **Skill entrypoints**: deduplicated by skill version ID. Published versions are immutable, so the same version runs only once on first cold start.
+- **State lifetime**: the state file lives with the sandbox instance. When the sandbox is reclaimed or rebuilt, scripts run again in the new environment.
+
+### Execution Limits and Fault Tolerance
+
+- **Length**: up to 16,384 characters (about 16KB); longer input is truncated by the editor.
+- **Timeout**: controlled by `AGENT_SANDBOX_ENTRYPOINT_TIMEOUT_SECONDS`, default 30 seconds, range 1–600 seconds.
+- **Non-blocking**: startup script or skill entrypoint failures, timeouts, and state-file errors do not block the main conversation. Missing dependencies may still cause later code execution errors.
+- **Logs**: each execution keeps about 8KB of output; persisted logs are truncated to 4,000 characters.
+
+> Local directories do not run startup scripts or skill entrypoints: a configured startup script fails the run, and skill entrypoints are ignored while the skill's instructions and resource files remain readable. See [Local Sandbox](/guide/workspace/localSandbox) for deployment rules.

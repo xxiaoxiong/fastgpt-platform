@@ -1,0 +1,113 @@
+---
+title: File Upload and Document Parsing
+description: FastGPT file upload, document parsing, and multimodal file handling
+---
+
+FastGPT supports file uploads in Basic apps, Chat Agents, and Workflows. Uploaded files are stored as URLs. When a model reads a file, there are two paths:
+
+1. **Document parsing**: converts PDF, Word, Excel, Markdown, HTML, and similar documents into text, then injects that text into the prompt.
+2. **Multimodal recognition**: converts images, audio, and video into model-readable input. The selected model must support the corresponding capability.
+
+## Where to Configure
+
+### Basic App / Chat Agent
+
+In the app editor, find **File Upload** under **App Settings** and click the **Enable / Disable** button to open the configuration dialog:
+
+- **Max file count**: 1–50, default 10. The effective limit may also be constrained by the team plan and system configuration.
+- **Allowed file types**: documents, images, video, audio, and custom file extensions.
+- If documents are enabled and the system enables enhanced PDF parsing, you can also enable **Enhanced PDF Parsing**.
+
+![File upload settings](/imgs/file-input-config.png)
+
+### Workflow
+
+In a Workflow, find **File Upload** in the **System Configuration** node. The dialog is the same as above. Once enabled, the Workflow Start node exposes a `userFiles` output that downstream nodes can reference.
+
+## How Files Reach the Model
+
+Files in a user message are stored in this structure. Only the URL is stored; parsed text is not persisted:
+
+```ts
+type UserChatItemValueItemType = {
+  askId?: string;
+  text?: {
+    content: string;
+  };
+  file?: {
+    type: 'image' | 'audio' | 'video' | 'file';
+    name?: string;
+    key?: string;
+    url: string;
+  };
+};
+```
+
+### Documents
+
+- **Basic App / Chat Agent**: documents in the current turn are parsed directly. If the AI Chat node binds the **Document Link** input, documents in history are parsed as well. Files are deduplicated by URL and injected into the user message as a `<system-reminder>`; the model does not need to call a tool.
+- **Workflow AI Chat node**: bind the **Document Link** input. Current and historical documents are then parsed and injected into the user message's `<system-reminder>`.
+- **Workflow Agent / Tool Call node**: files appear in the `## Conversation Files` reminder, but only the file name, type, and URL are provided. The model reads the content through the `read_files` tool when needed.
+- **Workflow Document Parsing node**: accepts an array of document links, parses documents by extension, and outputs the parsed text. It processes only files passed in the current run, not files from chat history. Only the legacy 4.8.9 node (version 489) keeps the compatibility behavior of reading history.
+
+The Document Parsing node outputs:
+
+```
+## File name
+File content
+```
+
+Multiple files are separated by a blank line. The Document Parsing node does not handle multimodal recognition for images, audio, or video. Use a multimodal model and enable the corresponding capability in [AI Settings](./ai_settings).
+
+### File Context in AI Chat Nodes
+
+The AI Chat node prepends file information and parsed document content to the user question as a system reminder:
+
+```
+<system-reminder>
+As you answer the user's questions, you can use the following context:
+
+## Conversation Files
+Files uploaded in this conversation:
+1. Read document content with read_files.
+2. Use the URL as a model parameter.
+
+<file>
+<name>File name</name>
+<url>File URL</url>
+<content>Parsed document text</content>
+</file>
+</system-reminder>
+
+Original user question
+```
+
+This content is inside the **role=user message**, not a separate system message.
+
+### Images, Audio, and Video
+
+Multimodal files do not go through document parsing. They are sent directly to the model as multimodal input. This requires:
+
+1. The model has image / audio / video recognition enabled in the model configuration;
+2. The app's file upload settings allow the corresponding type;
+3. The Workflow AI node enables the corresponding multimodal option in AI Settings.
+
+## Version Notes
+
+- 4.8.9: file upload was introduced for Basic Mode and Workflows.
+- 4.8.13: Basic Mode forces file parsing; the Document Parsing node no longer reads history by default; plugins and sub-workflows require files to be passed explicitly.
+- Legacy compatibility code will be removed over time. Configure new Workflows according to the current input/output contract.
+
+## FAQ
+
+**File upload is enabled, but the model does not read the document.**
+
+Check that the file type is enabled, the Workflow AI node binds the Document Link input, and the file is present in the current message. Documents must be parsed into text before the model can use them.
+
+**Why does the Document Parsing node ignore images?**
+
+The node only handles document types. Images, audio, and video are multimodal input and require a model that supports the corresponding capability, with multimodal recognition enabled in AI Settings.
+
+**Are historical files parsed repeatedly?**
+
+Files within the same message are deduplicated by URL. Whether historical files are parsed depends on whether the AI node binds the Document Link input.

@@ -1,0 +1,117 @@
+---
+title: 快速了解 Ceprei 智能体平台
+description: Ceprei 智能体平台的能力、优势与新手学习路径
+---
+
+import { Alert } from '@/components/docs/Alert';
+
+Ceprei 智能体平台是一个基于大语言模型的 AI Agent 应用开发平台，集知识库问答、可视化工作流、Agent 编排、工具调用和技能扩展于一体，让开发者和业务人员都能快速构建专属 AI 应用。
+
+<Alert icon="🤖" context="success">
+  Ceprei 智能体平台是在 FastGPT 开源项目基础上进行二次开发的企业级 AI Agent 应用平台，在保留 FastGPT
+  核心能力的同时，新增了部门与协作者权限体系、团队审计日志、模型调用日志与数据看板、邮箱验证码注册与邀请链接、文档自动标注服务、GraphRAG
+  知识图谱、4.17 Agent 内核与本机 Shell 沙箱，以及商密网源码构建部署方案等能力。
+</Alert>
+
+|                                      |                                    |
+| ------------------------------------ | ---------------------------------- |
+| ![平台首页](/imgs/platform-home.png) | ![对话预览](/imgs/create-app3.png) |
+| ![知识图谱](/imgs/graphrag.png)      | ![团队管理](/imgs/team-org.png)    |
+
+## 从这里开始
+
+不知道从哪里下手？按下面的顺序看即可：
+
+1. **[快速上手](/guide/getting-started/quick-start)**：用一份文档创建一个能问答的知识库应用，约 10 分钟。
+2. **[平台新增能力](/guide/getting-started/platform-features)**：部门权限、审计日志、模型看板、文档标注、GraphRAG、本机沙箱等新功能速览。
+3. **[AI 配置说明](/guide/build/general/ai_settings)**：管理员如何配置模型、温度、回复上限和思考能力。
+
+## Ceprei 智能体平台的优势
+
+### 1. 简单灵活，像搭积木一样简单 🧱
+
+像搭乐高一样简单有趣，平台提供丰富的功能模块，通过简单拖拽就能搭建出个性化的 AI 应用，零代码也能实现复杂的业务流程。
+
+### 2. 让数据更智能 🧠
+
+平台提供完整的数据智能化解决方案，从数据导入、预处理到知识匹配，再到智能问答，全流程自动化。配合可视化的工作流设计，轻松打造专业级 AI 应用。
+
+### 3. 开源开放，易于集成 🔗
+
+平台支持二次开发。通过标准 API 即可快速接入，无需修改源码。支持 ChatGPT、Claude、DeepSeek 和文心一言等主流模型，持续迭代优化，始终保持产品活力。
+
+---
+
+## Ceprei 智能体平台能做什么
+
+### 1. 全能知识库
+
+可轻松导入各式各样的文档及数据，能自动对其开展知识结构化处理工作。同时，具备支持多轮上下文理解的智能问答功能，还可为用户带来持续优化的知识库管理体验。
+
+![](/imgs/intro/image3.png)
+
+### 2. 可视化工作流
+
+直观的拖拽式界面设计，可零代码搭建复杂业务流程。还拥有丰富的功能节点组件，能应对多种业务需求，有着灵活的流程编排能力，按需定制业务流程。
+
+![](/imgs/intro/image4.png)
+
+### 3. 数据智能解析
+
+知识库系统对导入数据的处理极为灵活，可以智能处理 PDF 文档的复杂结构，保留图片、表格和 LaTeX 公式，自动识别扫描文件，并将内容结构化为清晰的 Markdown 格式。同时支持图片自动标注和索引，让视觉内容可被理解和检索。
+
+![](/imgs/intro/image5.png)
+
+### 4. 工作流编排
+
+基于 Flow 模块的工作流编排，可以帮助你设计更加复杂的问答流程。例如查询数据库、查询库存、预约实验室等。
+
+![](/imgs/intro/image6.png)
+
+---
+
+## 核心特性
+
+- 开箱即用的知识库系统
+- 可视化的低代码工作流编排
+- 支持主流大模型
+- 简单易用的 API 接口
+- 灵活的数据处理能力
+
+---
+
+## 新增能力一览
+
+| 能力                 | 一句话说明                                              | 入口/文档                                                  |
+| -------------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
+| 部门与协作者权限     | 按部门、群组或个人分配应用、知识库、技能等资源权限      | [团队权限](/guide/workspace/team/team_roles_permissions)   |
+| 团队审计日志         | 记录登录、应用、知识库、成员等关键操作，便于追溯        | [审计日志](/guide/admin/audit-log)                         |
+| 模型调用日志与看板   | 查看每次模型请求的耗时、Token、状态和费用趋势           | [模型日志](/guide/admin/model-log)                         |
+| 邮箱验证码与邀请链接 | 邮箱注册需要验证码；通过链接邀请成员加入团队/部门       | [邀请成员](/guide/workspace/team/invitation_link)          |
+| 文档自动标注         | 上传 PDF/DOC/DOCX，自动解析、生成问答对并导入知识库     | [文档标注](/guide/dataset/annotation)                      |
+| GraphRAG 知识图谱    | 从知识库抽取实体和关系，用图谱增强召回                  | [GraphRAG](/guide/dataset/graphrag)                        |
+| 4.17 Agent 内核      | 支持规划、工具调用、技能、虚拟机与本机目录的 Agent 应用 | [对话 Agent V2](/guide/build/agentv2/settings)             |
+| 本机 Shell 沙箱      | 让 Agent 读写你电脑上的授权目录，可选开启 PowerShell    | [本机沙箱](/guide/workspace/localSandbox)                  |
+| 通用聊天             | 类 ChatGPT 的统一对话入口，可自由选择模型、知识库和技能 | [通用聊天](/guide/chat/general)                            |
+| 引用来源与原文档溯源 | 从回答追溯到知识库来源和原始 PDF/Word 页面              | [通用聊天](/guide/chat/general)                            |
+| 文档管理             | 统一管理 PDF/Word，在线预览、自动标注并导入知识库       | [文档管理](/guide/workspace/docManagement)                 |
+| ZIP 批量导入         | 一次上传压缩包，自动解压并逐个创建知识库集合            | [ZIP、图文混合与图搜图](/guide/dataset/importEnhancements) |
+| 自定义图文混合知识   | 文本 + 图片生成可被文本/图片共同检索的知识              | [ZIP、图文混合与图搜图](/guide/dataset/importEnhancements) |
+| 图搜图               | 用图片检索知识库中的相似图片/图文分块                   | [ZIP、图文混合与图搜图](/guide/dataset/importEnhancements) |
+| 权限分配             | 角色、数据范围、资源协作者、文件夹继承与文档权限        | [权限分配](/guide/workspace/team/permission_assignment)    |
+| 商密网源码构建部署   | 在无外网/商密网环境用源码构建镜像并离线部署             | [源码构建部署](/self-host/deploy/source-build)             |
+
+---
+
+## 知识库核心流程图
+
+![](/imgs/intro/image8.png)
+
+---
+
+## 下一步
+
+- 想马上做一个问答应用：[快速上手](/guide/getting-started/quick-start)
+- 想看新增能力：[平台新增能力](/guide/getting-started/platform-features)
+- 想配置模型：[AI 配置说明](/guide/build/general/ai_settings)
+- 想搭建复杂流程：[工作流介绍](/guide/build/workflow/intro)
